@@ -1,9 +1,9 @@
 import { describe, it, expect } from 'vitest';
-import { createGrid } from './grid';
-import { getShape, type PieceType } from './pieces';
-import { hardDrop } from './movement';
-import type { PieceGenerator } from './spawn';
-import { createPlayState, lockCurrentPiece, type PlayState } from './state';
+import { createGrid } from '../../src/game/grid';
+import { getShape, type PieceType } from '../../src/game/pieces';
+import { hardDrop } from '../../src/game/movement';
+import type { PieceGenerator } from '../../src/game/spawn';
+import { createPlayState, lockCurrentPiece, type PlayState } from '../../src/game/state';
 
 const sequence = (...types: PieceType[]): PieceGenerator => {
   let i = 0;

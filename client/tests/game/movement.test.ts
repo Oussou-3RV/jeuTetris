@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { COLUMNS, ROWS, createGrid } from './grid';
-import { getShape, rotate, type PieceType } from './pieces';
+import { COLUMNS, ROWS, createGrid } from '../../src/game/grid';
+import { getShape, rotate, type PieceType } from '../../src/game/pieces';
 import {
   moveLeft,
   moveRight,
@@ -9,7 +9,7 @@ import {
   rotatePiece,
   hardDrop,
   type ActivePiece,
-} from './movement';
+} from '../../src/game/movement';
 
 const piece = (type: PieceType, row: number, col: number): ActivePiece => ({
   type,

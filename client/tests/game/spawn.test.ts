@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
-import { createGrid, collides } from './grid';
-import { PIECE_TYPES, getShape } from './pieces';
-import { createRandomGenerator, spawnPiece } from './spawn';
+import { createGrid, collides } from '../../src/game/grid';
+import { PIECE_TYPES, getShape } from '../../src/game/pieces';
+import { createRandomGenerator, spawnPiece } from '../../src/game/spawn';
 
 describe('createRandomGenerator', () => {
   it('choisit une pièce selon la valeur aléatoire reçue', () => {
