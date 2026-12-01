@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { COLUMNS, ROWS, createGrid, type Grid } from './grid';
-import { findFullRows, clearFullLines } from './lines';
+import { COLUMNS, ROWS, createGrid, type Grid } from '../../src/game/grid';
+import { findFullRows, clearFullLines } from '../../src/game/lines';
 
 const fillRow = (grid: Grid, row: number, hole?: number) => {
   for (let c = 0; c < COLUMNS; c++) {

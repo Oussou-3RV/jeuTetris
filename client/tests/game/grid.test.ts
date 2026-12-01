@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { COLUMNS, ROWS, createGrid, collides, lockPiece } from './grid';
-import { getShape } from './pieces';
+import { COLUMNS, ROWS, createGrid, collides, lockPiece } from '../../src/game/grid';
+import { getShape } from '../../src/game/pieces';
 
 describe('createGrid', () => {
   it('crée une grille de 20 lignes et 10 colonnes', () => {

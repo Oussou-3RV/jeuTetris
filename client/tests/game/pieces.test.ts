@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { PIECE_TYPES, getShape, rotate, type Shape } from './pieces';
+import { PIECE_TYPES, getShape, rotate, type Shape } from '../../src/game/pieces';
 
 const compterCarres = (s: Shape) => s.flat().filter((c) => c === 1).length;
 
