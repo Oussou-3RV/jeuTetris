@@ -1,0 +1,14 @@
+# Dépendances installées (se réinstallent avec npm install)
+node_modules/
+
+# Fichiers générés par le build et les tests
+dist/
+coverage/
+.vite/
+*.log
+
+# Fichiers du système et de l'éditeur
+.DS_Store
+.idea/
+.vscode/*
+!.vscode/extensions.json
