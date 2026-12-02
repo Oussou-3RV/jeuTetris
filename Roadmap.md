@@ -76,7 +76,7 @@ tetris/
 
 - [x] Initialiser `package.json` à la racine avec les **workspaces** (`client` pour l'instant, `server` s'ajoutera à l'étape 6)
 - [x] Créer le projet `client` avec Vite (gabarit `vanilla-ts`)
-- [ ] Installer Phaser 3 dans `client` — *pas encore installé, on le fera au début de l'étape 5*
+- [x] Installer Phaser 3 dans `client` (Phaser 3.90)
 - [x] Installer **Vitest** dans `client` et écrire **un tout premier test bidon** (ex. `1 + 1 = 2`) pour valider la chaîne
 - [x] Configurer `tsconfig.json` en mode strict
 - [x] Ajouter les scripts : `dev`, `build`, `test`
@@ -155,16 +155,16 @@ Dossier : `client/src/game/` — **aucun import de Phaser ici**.
 
 **Pourquoi** : maintenant que la logique est fiable, on la branche à l'écran. Phaser s'occupe de la boucle de jeu, du clavier, des sons et des scènes.
 
-- [ ] Configurer Phaser (taille du canvas, scènes)
-- [ ] **Scène Menu principal** : saisie d'un pseudo, boutons Jouer / Tableau d'honneur / Quitter
-- [ ] **Scène Jeu** : dessiner la grille et la pièce courante à partir de l'état de `Game`
-- [ ] Brancher le clavier : gauche, droite, rotation, accélérer, chute instantanée, pause
-- [ ] Boucle de chute liée au niveau (la vitesse change avec le niveau)
-- [ ] Affichage : prochaine pièce, score, niveau, lignes éliminées
-- [ ] **Scène Pause** : reprendre / recommencer / retour au menu
-- [ ] **Scène Fin de partie** : score final, rang, rejouer / menu
-- [ ] **Sons** : rotation, ligne complétée, fin de partie + bouton muet
-- [ ] Tests unitaires des petites fonctions utilitaires de l'interface (ex. conversion case de grille → pixels, validation du pseudo)
+- [x] Configurer Phaser (taille du canvas, scènes)
+- [x] **Scène Menu principal** : saisie d'un pseudo, boutons Jouer / Tableau d'honneur / Quitter (le tableau reste vide jusqu'à l'étape 7)
+- [x] **Scène Jeu** : dessiner la grille et la pièce courante à partir de l'état de `Game`
+- [x] Brancher le clavier : gauche, droite, rotation, accélérer, chute instantanée, pause
+- [x] Boucle de chute liée au niveau (la vitesse change avec le niveau)
+- [x] Affichage : prochaine pièce, score, niveau, lignes éliminées
+- [x] **Scène Pause** : reprendre / recommencer / retour au menu
+- [x] **Scène Fin de partie** : score final, rejouer / menu (le **rang** sera ajouté à l'étape 7, avec le serveur)
+- [x] **Sons** : rotation, ligne complétée, fin de partie + bouton muet
+- [x] Tests unitaires des petites fonctions utilitaires de l'interface (ex. conversion case de grille → pixels, validation du pseudo)
 
 **Terminé quand** : on peut jouer une partie complète du début à la fin dans le navigateur (sans serveur).
 
@@ -217,7 +217,7 @@ Dossier : `client/src/game/` — **aucun import de Phaser ici**.
 ## Questions ouvertes (à régler ensemble)
 
 - Dates de remise des prochaines phases du cours : à confirmer pour ajuster le rythme
-- Le bouton **Quitter** dans un jeu web : que fait-il exactement ? (retour à l'écran du pseudo, message d'au revoir…)
+- Le bouton **Quitter** dans un jeu web : pour l'instant il ouvre un écran « Merci d'avoir joué » (un site ne peut pas fermer l'onglet). À valider ensemble
 - Génération des pièces (pour l'instant purement aléatoire, facile à changer) : purement aléatoire, ou « sac de 7 » (chaque pièce une fois avant de recommencer) ? La proposition dit « ordre aléatoire »
 - Courbe de vitesse : choisie à l'étape 4.6 (1000 ms au niveau 1, 80 ms de moins par niveau, minimum 100 ms) — à valider ensemble
 - Qui fait quoi entre nous deux (voir tableau ci-dessous)
@@ -230,7 +230,7 @@ Dossier : `client/src/game/` — **aucun import de Phaser ici**.
 | 2 – Squelette | | Terminé |
 | 3 – CI | | Terminé |
 | 4 – Logique | | Terminé |
-| 5 – Phaser | | À faire |
+| 5 – Phaser | | Terminé |
 | 6 – Serveur | | À faire |
 | 7 – Intégration | | À faire |
 | 8 – Finitions | | À faire |
@@ -240,3 +240,4 @@ Dossier : `client/src/game/` — **aucun import de Phaser ici**.
 - 2026-11-18 : lecture de la proposition, création du roadmap.
 - 2026-11-18 à 2026-12-01 : étapes 1 à 4.5 faites (GitHub, squelette, CI, pièces, grille, déplacements, apparition, lignes complètes). Les tests sont ensuite déplacés dans `client/tests/game/`.
 - 2026-12-01 : étapes 4.6 à 4.8 faites (score et niveaux, fin de partie, classe `Game`), branche `feature/score-fin-partie-game`. 146 tests passent. Ajout du guide `docs/guide-du-code.md`. **La logique du jeu est terminée** ; prochaine étape : l'interface Phaser (étape 5).
+- 2026-12-01 : étape 5 faite (interface Phaser), branche `feature/interface-phaser`. Menu avec pseudo, écran de jeu (grille, pièce fantôme, prochaine pièce, score, niveau, lignes), pause, fin de partie, tableau d'honneur (vide pour l'instant), écran d'au revoir, sons et bouton muet. 210 tests passent. **À faire de ton côté : `npm install` (Phaser est nouveau), puis `npm run dev` pour essayer le jeu.** Prochaine étape : le serveur (étape 6).
