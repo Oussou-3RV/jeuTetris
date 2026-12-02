@@ -40,11 +40,11 @@ tetris/
 **Pourquoi** : éviter de perdre du temps plus tard avec des erreurs d'environnement.
 
 - [x] Lire la proposition de projet (PDF) et comprendre les règles
-- [ ] Installer / vérifier **Node.js** (version LTS actuelle, 24 ou plus) : `node -v`
+- [x] Installer / vérifier **Node.js** (version LTS actuelle, 24 ou plus) : `node -v`
 - [ ] Vérifier que `node:sqlite` existe : `node -e "require('node:sqlite'); console.log('ok')"`
-- [ ] Installer / vérifier **Git** : `git --version`
-- [ ] Avoir un éditeur (VS Code) et un compte GitHub
-- [ ] Configurer Git (nom + courriel) : `git config --global user.name "..."` et `user.email "..."`
+- [x] Installer / vérifier **Git** : `git --version`
+- [x] Avoir un éditeur (VS Code) et un compte GitHub
+- [x] Configurer Git (nom + courriel) : `git config --global user.name "..."` et `user.email "..."`
 
 **Terminé quand** : les 3 commandes de vérification répondent sans erreur.
 
@@ -54,16 +54,16 @@ tetris/
 
 **Pourquoi** : GitHub est la source de vérité du code. Si on met en place de bonnes habitudes dès le début (branches, pull requests), on évite les conflits et on garde un historique propre, utile pour le cours de génie logiciel.
 
-- [ ] Créer le dépôt `tetris` sur GitHub (avec `.gitignore` Node et licence au choix)
+- [x] Créer le dépôt `tetris` sur GitHub (avec `.gitignore` Node et licence au choix)
 - [ ] Ajouter l'autre coéquipier comme collaborateur (Settings > Collaborators)
-- [ ] Cloner le dépôt sur l'ordinateur
+- [x] Cloner le dépôt sur l'ordinateur
 - [ ] Écrire un premier `README.md` (description du projet, comment lancer)
-- [ ] Décider de nos règles de travail :
+- [x] Décider de nos règles de travail :
   - `main` = toujours stable, on n'y pousse jamais directement
   - une branche par tâche : `feature/grille`, `feature/score`, etc.
   - on fusionne par **Pull Request** relue par l'autre personne
   - messages de commit courts et clairs (ex. `feat: ajoute la détection de collision`)
-- [ ] Activer la protection de `main` (exiger une PR) – Settings > Branches
+- [x] Activer la protection de `main` (exiger une PR) – Settings > Branches
 - [ ] Créer des **Issues** à partir de ce roadmap (une par étape) et un petit tableau Projects (À faire / En cours / Terminé)
 
 **Terminé quand** : les deux coéquipiers ont cloné le dépôt, et un premier commit passe par une branche + une PR.
@@ -74,14 +74,14 @@ tetris/
 
 **Pourquoi** : Vite compile le TypeScript et sert le jeu en développement ; Vitest est l'outil de tests qui s'intègre naturellement à Vite (même configuration, très rapide).
 
-- [ ] Initialiser `package.json` à la racine avec les **workspaces** (`client`, `server`)
-- [ ] Créer le projet `client` avec Vite (gabarit `vanilla-ts`)
-- [ ] Installer Phaser 3 dans `client`
-- [ ] Installer **Vitest** dans `client` et écrire **un tout premier test bidon** (ex. `1 + 1 = 2`) pour valider la chaîne
-- [ ] Configurer `tsconfig.json` en mode strict
-- [ ] Ajouter les scripts : `dev`, `build`, `test`
+- [x] Initialiser `package.json` à la racine avec les **workspaces** (`client` pour l'instant, `server` s'ajoutera à l'étape 6)
+- [x] Créer le projet `client` avec Vite (gabarit `vanilla-ts`)
+- [ ] Installer Phaser 3 dans `client` — *pas encore installé, on le fera au début de l'étape 5*
+- [x] Installer **Vitest** dans `client` et écrire **un tout premier test bidon** (ex. `1 + 1 = 2`) pour valider la chaîne
+- [x] Configurer `tsconfig.json` en mode strict
+- [x] Ajouter les scripts : `dev`, `build`, `test`
 - [ ] (Optionnel) ESLint + Prettier pour un code uniforme entre nous deux
-- [ ] Vérifier que `npm run dev` affiche une page et que `npm test` passe
+- [x] Vérifier que `npm run dev` affiche une page et que `npm test` passe
 
 **Terminé quand** : la page de départ s'affiche et le test bidon passe.
 
@@ -91,9 +91,9 @@ tetris/
 
 **Pourquoi** : à chaque push / PR, GitHub lance automatiquement les tests. Personne ne peut fusionner du code qui casse les tests sans que ça se voie.
 
-- [ ] Créer `.github/workflows/ci.yml` (installer, build, lancer les tests)
-- [ ] Vérifier qu'une PR affiche la coche verte ✅ (ou la croix rouge ❌)
-- [ ] Exiger que la CI passe avant de fusionner (protection de `main`)
+- [x] Créer `.github/workflows/ci.yml` (installer, build, lancer les tests)
+- [x] Vérifier qu'une PR affiche la coche verte ✅ (ou la croix rouge ❌)
+- [x] Exiger que la CI passe avant de fusionner (protection de `main`)
 
 **Terminé quand** : une PR déclenche la CI et elle passe au vert.
 
@@ -106,46 +106,46 @@ tetris/
 Dossier : `client/src/game/` — **aucun import de Phaser ici**.
 
 ### 4.1 Les pièces (tétrominos)
-- [ ] Définir les 7 pièces (I, O, T, S, Z, J, L) et leurs formes
-- [ ] Fonction de rotation (sens horaire)
-- [ ] Tests : chaque pièce a 4 carrés, 4 rotations ramènent à la forme de départ, la pièce O ne change pas
+- [x] Définir les 7 pièces (I, O, T, S, Z, J, L) et leurs formes
+- [x] Fonction de rotation (sens horaire)
+- [x] Tests : chaque pièce a 4 carrés, 4 rotations ramènent à la forme de départ, la pièce O ne change pas
 
 ### 4.2 La grille (10 × 20)
-- [ ] Créer une grille vide de 10 colonnes × 20 lignes
-- [ ] Fonction « est-ce que cette pièce, à cette position, entre en collision ? » (mur gauche/droit, fond, blocs déjà posés)
-- [ ] Fonction pour **figer** une pièce dans la grille
-- [ ] Tests : collisions sur chaque bord, collision avec un bloc, grille vide au départ
+- [x] Créer une grille vide de 10 colonnes × 20 lignes
+- [x] Fonction « est-ce que cette pièce, à cette position, entre en collision ? » (mur gauche/droit, fond, blocs déjà posés)
+- [x] Fonction pour **figer** une pièce dans la grille
+- [x] Tests : collisions sur chaque bord, collision avec un bloc, grille vide au départ
 
 ### 4.3 Déplacements
-- [ ] Gauche / droite (refusés si collision)
-- [ ] Rotation (refusée ou ajustée simplement si collision)
-- [ ] Chute d'un rang (soft drop) et **chute instantanée** (hard drop)
-- [ ] Tests : un déplacement bloqué ne change rien, le hard drop s'arrête sur le fond ou sur une pile
+- [x] Gauche / droite (refusés si collision)
+- [x] Rotation (refusée ou ajustée simplement si collision)
+- [x] Chute d'un rang (soft drop) et **chute instantanée** (hard drop)
+- [x] Tests : un déplacement bloqué ne change rien, le hard drop s'arrête sur le fond ou sur une pile
 
 ### 4.4 Verrouillage et apparition des pièces
-- [ ] Quand la pièce ne peut plus descendre : elle se fige, une nouvelle apparaît en haut
-- [ ] Génération **aléatoire** des pièces, avec un générateur aléatoire **injectable** (pour pouvoir le contrôler dans les tests)
-- [ ] La « prochaine pièce » est toujours connue à l'avance
-- [ ] Tests : la prochaine pièce devient la pièce courante, avec un générateur fixé le résultat est prévisible
+- [x] Quand la pièce ne peut plus descendre : elle se fige, une nouvelle apparaît en haut
+- [x] Génération **aléatoire** des pièces, avec un générateur aléatoire **injectable** (pour pouvoir le contrôler dans les tests)
+- [x] La « prochaine pièce » est toujours connue à l'avance
+- [x] Tests : la prochaine pièce devient la pièce courante, avec un générateur fixé le résultat est prévisible
 
 ### 4.5 Lignes complètes
-- [ ] Détecter les lignes pleines
-- [ ] Les supprimer et faire descendre les blocs du dessus
-- [ ] Tests : 1, 2, 3 et 4 lignes à la fois, lignes non adjacentes, rien ne se passe si aucune ligne n'est pleine
+- [x] Détecter les lignes pleines
+- [x] Les supprimer et faire descendre les blocs du dessus
+- [x] Tests : 1, 2, 3 et 4 lignes à la fois, lignes non adjacentes, rien ne se passe si aucune ligne n'est pleine
 
 ### 4.6 Score et niveaux
-- [ ] Points : 1 ligne = 100, 2 = 300, 3 = 500, 4 = 800, **multipliés par le niveau**
-- [ ] Niveau = monte de 1 toutes les 10 lignes éliminées
-- [ ] Vitesse de chute qui augmente avec le niveau
-- [ ] Tests : chaque barème, le passage au niveau 2 à 10 lignes, le multiplicateur de niveau
+- [x] Points : 1 ligne = 100, 2 = 300, 3 = 500, 4 = 800, **multipliés par le niveau**
+- [x] Niveau = monte de 1 toutes les 10 lignes éliminées
+- [x] Vitesse de chute qui augmente avec le niveau
+- [x] Tests : chaque barème, le passage au niveau 2 à 10 lignes, le multiplicateur de niveau
 
 ### 4.7 Fin de partie
-- [ ] Fin quand une nouvelle pièce ne peut pas apparaître (collision à l'apparition)
-- [ ] Tests : pile qui atteint le haut → fin de partie
+- [x] Fin quand une nouvelle pièce ne peut pas apparaître (collision à l'apparition)
+- [x] Tests : pile qui atteint le haut → fin de partie
 
 ### 4.8 La classe `Game` (le chef d'orchestre)
-- [ ] Regrouper le tout : état du jeu, `tick()` (un pas de temps), commandes du joueur, pause
-- [ ] Tests d'une partie complète simulée avec un générateur aléatoire fixé
+- [x] Regrouper le tout : état du jeu, `tick()` (un pas de temps), commandes du joueur, pause
+- [x] Tests d'une partie complète simulée avec un générateur aléatoire fixé
 
 **Terminé quand** : toutes les règles de la section 1.1 sont couvertes par des tests unitaires qui passent, sans avoir ouvert un navigateur.
 
@@ -218,18 +218,18 @@ Dossier : `client/src/game/` — **aucun import de Phaser ici**.
 
 - Dates de remise des prochaines phases du cours : à confirmer pour ajuster le rythme
 - Le bouton **Quitter** dans un jeu web : que fait-il exactement ? (retour à l'écran du pseudo, message d'au revoir…)
-- Génération des pièces : purement aléatoire, ou « sac de 7 » (chaque pièce une fois avant de recommencer) ? La proposition dit « ordre aléatoire »
-- Courbe de vitesse selon les niveaux : à choisir (on en propose une à l'étape 4.6)
+- Génération des pièces (pour l'instant purement aléatoire, facile à changer) : purement aléatoire, ou « sac de 7 » (chaque pièce une fois avant de recommencer) ? La proposition dit « ordre aléatoire »
+- Courbe de vitesse : choisie à l'étape 4.6 (1000 ms au niveau 1, 80 ms de moins par niveau, minimum 100 ms) — à valider ensemble
 - Qui fait quoi entre nous deux (voir tableau ci-dessous)
 
 ## Répartition (à remplir)
 
 | Étape | Responsable | Statut |
 |-------|-------------|--------|
-| 1 – GitHub | | À faire |
-| 2 – Squelette | | À faire |
-| 3 – CI | | À faire |
-| 4 – Logique | | À faire |
+| 1 – GitHub | | Terminé |
+| 2 – Squelette | | Terminé |
+| 3 – CI | | Terminé |
+| 4 – Logique | | Terminé |
 | 5 – Phaser | | À faire |
 | 6 – Serveur | | À faire |
 | 7 – Intégration | | À faire |
@@ -238,3 +238,5 @@ Dossier : `client/src/game/` — **aucun import de Phaser ici**.
 ## Journal d'avancement
 
 - 2026-11-18 : lecture de la proposition, création du roadmap.
+- 2026-11-18 à 2026-12-01 : étapes 1 à 4.5 faites (GitHub, squelette, CI, pièces, grille, déplacements, apparition, lignes complètes). Les tests sont ensuite déplacés dans `client/tests/game/`.
+- 2026-12-01 : étapes 4.6 à 4.8 faites (score et niveaux, fin de partie, classe `Game`), branche `feature/score-fin-partie-game`. 146 tests passent. Ajout du guide `docs/guide-du-code.md`. **La logique du jeu est terminée** ; prochaine étape : l'interface Phaser (étape 5).
