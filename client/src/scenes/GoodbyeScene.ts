@@ -15,12 +15,14 @@ export class GoodbyeScene extends Phaser.Scene {
   create(): void {
     const centerX = GAME_WIDTH / 2;
 
-    this.add.text(centerX, 240, "Merci d'avoir joué !", textStyle(36)).setOrigin(0.5);
+    this.add.text(centerX, 240, "Merci d'avoir joué !", textStyle(40, PALETTE.text, 700)).setOrigin(0.5);
     this.add
-      .text(centerX, 310, 'Vous pouvez fermer cet onglet.', textStyle(18, PALETTE.mutedText))
+      .text(centerX, 306, 'Vous pouvez fermer cet onglet.', textStyle(20, PALETTE.mutedText))
       .setOrigin(0.5);
 
-    createButton(this, centerX, 440, 'Retour au menu', () => this.scene.start(SCENES.menu));
+    createButton(this, centerX, 440, 'Retour au menu', () => this.scene.start(SCENES.menu), {
+      variant: 'primary',
+    });
 
     listenToKeys(this, (event) => {
       if (event.key === 'Escape' || event.key === 'Enter') this.scene.start(SCENES.menu);

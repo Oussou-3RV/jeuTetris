@@ -24,18 +24,23 @@ export class GameOverScene extends Phaser.Scene {
     const centerX = GAME_WIDTH / 2;
     const { pseudo, score, level, lines } = this.result;
 
-    this.add.text(centerX, 120, 'FIN DE PARTIE', textStyle(48)).setOrigin(0.5);
-    this.add.text(centerX, 210, pseudo, textStyle(22, PALETTE.mutedText)).setOrigin(0.5);
-    this.add.text(centerX, 260, 'SCORE', textStyle(14, PALETTE.mutedText)).setOrigin(0.5);
-    this.add.text(centerX, 305, String(score), textStyle(64)).setOrigin(0.5);
+    this.add.text(centerX, 120, 'Fin de partie', textStyle(52, PALETTE.text, 700)).setOrigin(0.5);
+    this.add.text(centerX, 190, pseudo, textStyle(24, PALETTE.mutedText)).setOrigin(0.5);
+    this.add.text(centerX, 262, 'Score', textStyle(18, PALETTE.mutedText)).setOrigin(0.5);
+    this.add.text(centerX, 322, String(score), textStyle(80, PALETTE.text, 700)).setOrigin(0.5);
     this.add
-      .text(centerX, 365, `Niveau ${level}  ·  ${lines} ligne${lines > 1 ? 's' : ''}`, textStyle(18))
+      .text(
+        centerX,
+        392,
+        `${lines} ligne${lines > 1 ? 's' : ''} au niveau ${level}`,
+        textStyle(20, PALETTE.text),
+      )
       .setOrigin(0.5);
 
-    createButton(this, centerX, 470, 'Rejouer', () => this.replay());
-    createButton(this, centerX, 540, 'Menu principal', () => this.scene.start(SCENES.menu));
+    createButton(this, centerX, 490, 'Rejouer', () => this.replay(), { variant: 'primary' });
+    createButton(this, centerX, 554, 'Menu principal', () => this.scene.start(SCENES.menu));
     this.add
-      .text(centerX, 610, 'Entrée : rejouer   Échap : menu', textStyle(14, PALETTE.mutedText))
+      .text(centerX, 616, 'Entrée pour rejouer, Échap pour le menu', textStyle(15, PALETTE.mutedText))
       .setOrigin(0.5);
 
     listenToKeys(this, (event) => {
