@@ -28,3 +28,15 @@ export const PIECE_COLORS: Record<PieceType, number> = {
 export function toCss(color: number): string {
   return `#${color.toString(16).padStart(6, '0')}`;
 }
+
+// Éclaircit (amount > 0, vers le blanc) ou assombrit (amount < 0, vers le noir) une couleur.
+// amount va de -1 à 1 : 0 ne change rien, 1 donne du blanc, -1 du noir.
+export function shade(color: number, amount: number): number {
+  const target = amount >= 0 ? 255 : 0;
+  const strength = Math.min(1, Math.abs(amount));
+  const channel = (shift: number): number => {
+    const value = (color >> shift) & 0xff;
+    return Math.round(value + (target - value) * strength);
+  };
+  return (channel(16) << 16) | (channel(8) << 8) | channel(0);
+}

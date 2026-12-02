@@ -3,15 +3,16 @@ import { Game } from '../game/game';
 import { COLUMNS, ROWS } from '../game/grid';
 import { hardDrop as dropToBottom } from '../game/movement';
 import { getShape, type Shape } from '../game/pieces';
+import { drawBlock } from '../ui/blocks';
 import { createButton } from '../ui/button';
 import { PALETTE, PIECE_COLORS } from '../ui/colors';
 import { actionForKey, isRepeatable, type GameAction } from '../ui/controls';
 import type { GameResult } from '../ui/gameResult';
+import { paintPause, paintPlay, paintSoundOff, paintSoundOn } from '../ui/icons';
+import { ICON_BUTTON_SIZE, IconButton } from '../ui/iconButton';
 import { listenToKeys } from '../ui/keyboard';
 import {
   CELL_SIZE,
-  GAME_HEIGHT,
-  GAME_WIDTH,
   GRID_HEIGHT,
   GRID_WIDTH,
   GRID_X,
@@ -30,6 +31,10 @@ import { textStyle } from '../ui/theme';
 const MAX_FRAME_MS = 250;
 const GAME_OVER_DELAY_MS = 900;
 const PREVIEW_Y = 64;
+const OVERLAY_CENTER_X = GRID_X + GRID_WIDTH / 2;
+const OVERLAY_BUTTON_WIDTH = 240;
+const ICON_ROW_Y = 494;
+const ICON_GAP = 56;
 
 export class GameScene extends Phaser.Scene {
   // Attention : `game` est déjà pris par Phaser, d'où le nom `tetris`.
@@ -40,7 +45,8 @@ export class GameScene extends Phaser.Scene {
   private scoreText!: Phaser.GameObjects.Text;
   private levelText!: Phaser.GameObjects.Text;
   private linesText!: Phaser.GameObjects.Text;
-  private soundText!: Phaser.GameObjects.Text;
+  private pauseButton!: IconButton;
+  private soundButton!: IconButton;
   private pauseObjects: Phaser.GameObjects.GameObject[] = [];
 
   constructor() {
@@ -83,8 +89,7 @@ export class GameScene extends Phaser.Scene {
   private handleAction(action: GameAction): void {
     switch (action) {
       case 'mute':
-        sound.toggleMute();
-        this.refreshSoundLabel();
+        this.toggleSound();
         return;
       case 'pause':
         this.togglePause();
@@ -143,25 +148,30 @@ export class GameScene extends Phaser.Scene {
     this.tetris.togglePause();
     if (this.tetris.status === 'paused') this.showPauseOverlay();
     else this.hidePauseOverlay();
+    this.pauseButton.setIcon(this.tetris.status === 'paused' ? paintPlay : paintPause);
   }
 
   private resumeGame(): void {
-    this.tetris.resume();
+    this.togglePause();
     this.fallTimer = 0;
-    this.hidePauseOverlay();
   }
 
+  // Le voile ne couvre que la grille : le panneau reste visible, avec le bouton lecture pour reprendre.
   private showPauseOverlay(): void {
-    const centerX = GAME_WIDTH / 2;
     const shade = this.add
-      .rectangle(0, 0, GAME_WIDTH, GAME_HEIGHT, PALETTE.overlay, 0.85)
-      .setOrigin(0);
-    const title = this.add.text(centerX, 200, 'PAUSE', textStyle(56)).setOrigin(0.5);
-    const resume = createButton(this, centerX, 320, 'Reprendre', () => this.resumeGame());
-    const restart = createButton(this, centerX, 390, 'Recommencer', () => this.scene.restart());
-    const menu = createButton(this, centerX, 460, 'Menu principal', () =>
-      this.scene.start(SCENES.menu),
-    );
+      .rectangle(GRID_X, GRID_Y, GRID_WIDTH, GRID_HEIGHT, PALETTE.overlay, 0.96)
+      .setOrigin(0)
+      .setInteractive();
+    const title = this.add
+      .text(OVERLAY_CENTER_X, 210, 'Pause', textStyle(52, PALETTE.text, 700))
+      .setOrigin(0.5);
+    const options = { width: OVERLAY_BUTTON_WIDTH };
+    const resume = createButton(this, OVERLAY_CENTER_X, 316, 'Reprendre', () => this.resumeGame(), {
+      ...options,
+      variant: 'primary',
+    });
+    const restart = createButton(this, OVERLAY_CENTER_X, 380, 'Recommencer', () => this.scene.restart(), options);
+    const menu = createButton(this, OVERLAY_CENTER_X, 444, 'Menu principal', () => this.scene.start(SCENES.menu), options);
     this.pauseObjects = [shade, title, resume, restart, menu];
   }
 
@@ -170,32 +180,56 @@ export class GameScene extends Phaser.Scene {
     this.pauseObjects = [];
   }
 
+  private toggleSound(): void {
+    sound.toggleMute();
+    this.soundButton.setIcon(sound.isMuted ? paintSoundOff : paintSoundOn);
+  }
+
   // ---------- Panneau de droite ----------
 
   private createPanel(): void {
     const label = (y: number, text: string) =>
-      this.add.text(PANEL_X, y, text, textStyle(14, PALETTE.mutedText));
+      this.add.text(PANEL_X, y, text, textStyle(16, PALETTE.mutedText));
+    const value = (y: number) => this.add.text(PANEL_X, y, '0', textStyle(32, PALETTE.text, 700));
 
-    label(40, 'SUIVANTE');
-    label(220, 'SCORE');
-    this.scoreText = this.add.text(PANEL_X, 242, '0', textStyle(30));
-    label(300, 'NIVEAU');
-    this.levelText = this.add.text(PANEL_X, 322, '1', textStyle(30));
-    label(380, 'LIGNES');
-    this.linesText = this.add.text(PANEL_X, 402, '0', textStyle(30));
+    label(34, 'Suivante');
+    label(206, 'Score');
+    this.scoreText = value(226);
+    label(276, 'Niveau');
+    this.levelText = value(296);
+    label(346, 'Lignes');
+    this.linesText = value(366);
 
-    this.add.text(PANEL_X, 452, `Joueur : ${this.pseudo}`, textStyle(14, PALETTE.mutedText));
+    label(416, 'Joueur');
+    this.add.text(PANEL_X, 434, this.pseudo, textStyle(20, PALETTE.text, 600));
 
-    const help = ['← → : bouger', '↑ : pivoter', '↓ : descendre', 'Espace : chute', 'P : pause'];
+    this.createIconButtons();
+
+    const help = ['← →  bouger', '↑  pivoter', '↓  descendre', 'Espace  chute'];
     help.forEach((line, index) => {
-      this.add.text(PANEL_X, 500 + index * 22, line, textStyle(14, PALETTE.mutedText));
+      this.add.text(PANEL_X, 560 + index * 20, line, textStyle(14, PALETTE.mutedText));
     });
-    this.soundText = this.add.text(PANEL_X, 500 + help.length * 22, '', textStyle(14, PALETTE.mutedText));
-    this.refreshSoundLabel();
   }
 
-  private refreshSoundLabel(): void {
-    this.soundText.setText(sound.isMuted ? 'M : son (coupé)' : 'M : son (activé)');
+  // Pause et son : cliquables, avec la touche du clavier écrite dessous.
+  private createIconButtons(): void {
+    const half = ICON_BUTTON_SIZE / 2;
+    const pauseX = PANEL_X + half;
+    const soundX = pauseX + ICON_GAP;
+
+    this.pauseButton = new IconButton(this, pauseX, ICON_ROW_Y, paintPause, () => this.togglePause());
+    this.soundButton = new IconButton(
+      this,
+      soundX,
+      ICON_ROW_Y,
+      sound.isMuted ? paintSoundOff : paintSoundOn,
+      () => this.toggleSound(),
+    );
+
+    const caption = (x: number, text: string) =>
+      this.add.text(x, ICON_ROW_Y + half + 6, text, textStyle(14, PALETTE.mutedText)).setOrigin(0.5, 0);
+    caption(pauseX, 'P');
+    caption(soundX, 'M');
   }
 
   // ---------- Dessin ----------
@@ -284,7 +318,6 @@ export class GameScene extends Phaser.Scene {
   }
 
   private drawCell(x: number, y: number, size: number, color: number): void {
-    this.board.fillStyle(color, 1);
-    this.board.fillRect(x + 1, y + 1, size - 2, size - 2);
+    drawBlock(this.board, x, y, size, color);
   }
 }

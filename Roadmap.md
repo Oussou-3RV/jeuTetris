@@ -168,6 +168,14 @@ Dossier : `client/src/game/` — **aucun import de Phaser ici**.
 
 **Terminé quand** : on peut jouer une partie complète du début à la fin dans le navigateur (sans serveur).
 
+### 5b – Bouton pause cliquable et nouveau design
+- [x] Boutons **pause** (puis lecture) et **son** cliquables dans le panneau de jeu, avec la touche écrite dessous (P et M)
+- [x] La pause ne cache que la grille : le panneau reste visible pour reprendre avec le bouton
+- [x] Nouvelle police (Bricolage Grotesque), blocs en relief, titre du menu fait de blocs qui tombent (une fois par visite, désactivé si le système demande de réduire les animations)
+- [x] Boutons carrés : un bouton principal plein, les autres avec contour, trois états (repos, survol, appui)
+- [x] Champ de pseudo avec curseur et texte d'exemple, tableau d'honneur avec les 10 places prêtes
+- [x] Tests : `shade()`, lettres du titre, géométrie des icônes. Captures d'écran dans `docs/captures/`
+
 ---
 
 ## Étape 6 – Le serveur (Express + SQLite)
@@ -241,3 +249,4 @@ Dossier : `client/src/game/` — **aucun import de Phaser ici**.
 - 2026-11-18 à 2026-12-01 : étapes 1 à 4.5 faites (GitHub, squelette, CI, pièces, grille, déplacements, apparition, lignes complètes). Les tests sont ensuite déplacés dans `client/tests/game/`.
 - 2026-12-01 : étapes 4.6 à 4.8 faites (score et niveaux, fin de partie, classe `Game`), branche `feature/score-fin-partie-game`. 146 tests passent. Ajout du guide `docs/guide-du-code.md`. **La logique du jeu est terminée** ; prochaine étape : l'interface Phaser (étape 5).
 - 2026-12-01 : étape 5 faite (interface Phaser), branche `feature/interface-phaser`. Menu avec pseudo, écran de jeu (grille, pièce fantôme, prochaine pièce, score, niveau, lignes), pause, fin de partie, tableau d'honneur (vide pour l'instant), écran d'au revoir, sons et bouton muet. 210 tests passent. **À faire de ton côté : `npm install` (Phaser est nouveau), puis `npm run dev` pour essayer le jeu.** Prochaine étape : le serveur (étape 6).
+- 2026-12-01 : étape 5b faite (branche `feature/pause-design`). Boutons pause et son cliquables, nouveau design monochrome (police Bricolage Grotesque, blocs en relief, titre en blocs, boutons carrés). 228 tests passent. **À faire de ton côté : `npm install` (nouvelle police), puis `npm run dev`.**
