@@ -7,7 +7,7 @@ Ce guide explique comment le projet est construit, fichier par fichier, et pourq
 Le projet est séparé en deux mondes :
 
 - **La logique du jeu** (`client/src/game/`) : les règles de Tetris en TypeScript pur. Elle ne dessine rien et ne connaît pas Phaser.
-- **L'affichage** (Phaser, à venir à l'étape 5) : il lit l'état de la logique et le dessine.
+- **L'affichage** (Phaser, dans `client/src/scenes/` et `client/src/ui/`) : il lit l'état de la logique et le dessine.
 
 **Pourquoi ?** La logique pure se teste sans navigateur. Presque toutes les règles de la proposition de projet sont donc couvertes par des tests unitaires. L'affichage reste une couche mince par-dessus.
 
@@ -28,7 +28,11 @@ Deux habitudes reviennent partout dans le code :
 | `src/game/state.ts` | L'état d'une partie et le passage à la pièce suivante |
 | `src/game/scoring.ts` | Points, niveaux et vitesse de chute |
 | `src/game/game.ts` | La classe `Game` : le chef d'orchestre que l'interface utilisera |
-| `tests/game/*.test.ts` | Les tests, un fichier par module |
+| `src/main.ts` | Démarre Phaser et déclare les écrans |
+| `src/scenes/*.ts` | Les écrans : menu, jeu, fin de partie, tableau d'honneur, au revoir |
+| `src/ui/*.ts` | Les petits morceaux de l'interface (touches, pseudo, mise en page, couleurs, sons, boutons) |
+| `tests/game/*.test.ts` | Les tests de la logique, un fichier par module |
+| `tests/ui/*.test.ts` | Les tests des utilitaires de l'interface |
 | `tests/game/helpers.ts` | Un générateur de pièces prévisible pour les tests |
 
 ## 3. Les modules un par un
@@ -78,6 +82,44 @@ La classe `Game` regroupe tout. L'interface n'aura qu'à appeler ses méthodes e
 - Les commandes sont **ignorées** en pause et après la fin de partie.
 - `hardDrop()` fige la pièce tout de suite. La proposition ne donne pas de points pour les descentes, donc il n'y en a pas.
 
+## 3b. L'interface (Phaser)
+
+**Principe :** l'interface ne contient aucune règle du jeu. Elle appelle les méthodes de `Game` et dessine ce que `Game` lui donne. Le code de l'interface qui n'a pas besoin de Phaser est mis à part dans `src/ui/` pour pouvoir être testé.
+
+### Les écrans (`src/scenes/`)
+- **MenuScene** : on tape son pseudo directement dans le canvas (1 à 12 caractères), puis Entrée ou le bouton Jouer. Le pseudo est gardé en mémoire (`registry`) pour les parties suivantes.
+- **GameScene** : crée un `Game`, lit le clavier, appelle `tick()` à chaque `dropIntervalMs` et redessine tout à chaque image. La grille, la pièce fantôme (contour de l'endroit où la pièce tomberait) et l'aperçu de la prochaine pièce sont dessinés avec un objet `Graphics`. La pause est un voile avec trois boutons (Reprendre, Recommencer, Menu), créé quand on met en pause et détruit à la reprise.
+- **GameOverScene** : affiche le score final, le niveau et les lignes, avec Rejouer (Entrée) et Menu (Échap). Le **rang** viendra à l'étape 7, avec le serveur.
+- **LeaderboardScene** : pour l'instant un message. Elle affichera les 10 meilleurs scores à l'étape 7.
+- **GoodbyeScene** : un site web ne peut pas fermer lui-même l'onglet, donc « Quitter » affiche un au revoir avec un bouton de retour au menu.
+
+### Les utilitaires (`src/ui/`)
+| Fichier | Rôle |
+|---|---|
+| `layout.ts` | Tailles et positions (cases de 30 px, position de la grille, du panneau, de l'aperçu), conversion case → pixels, centrage d'une pièce |
+| `colors.ts` | Palette monochrome. Chaque pièce a sa nuance de gris |
+| `pseudo.ts` | Règles du pseudo : caractères permis, longueur maximale, ajout et suppression d'une lettre |
+| `controls.ts` | Quelle touche fait quelle action, et quelles touches se répètent quand on les garde enfoncées |
+| `sound.ts` | Les sons (rotation, lignes, fin de partie) et le bouton muet |
+| `button.ts`, `keyboard.ts`, `theme.ts`, `sceneKeys.ts`, `gameResult.ts` | Petits outils partagés par les écrans |
+
+### Les touches
+| Touche | Action |
+|---|---|
+| Flèche gauche / droite (ou A / D) | Déplacer |
+| Flèche haut (ou W) | Pivoter |
+| Flèche bas (ou S) | Descendre plus vite |
+| Espace | Chute instantanée |
+| P ou Échap | Pause |
+| M | Couper ou remettre le son |
+
+### Choix à connaître
+- **Monochrome :** noir, blanc et gris, comme tu l'avais demandé pour la présentation.
+- **Sons sans fichiers :** les sons sont fabriqués par le navigateur (Web Audio), donc rien à télécharger.
+- **Boucle de chute :** dans `update()`, on additionne le temps écoulé. Chaque fois que ça dépasse `dropIntervalMs`, on appelle `tick()`. Le temps d'une image est plafonné à 250 ms pour ne pas faire tomber la pièce de plusieurs rangs si l'onglet est resté caché.
+- **Une touche enfoncée :** gauche, droite et descendre se répètent. Pivoter, chute instantanée et pause ne se répètent pas.
+- **Le nom `tetris` :** dans `GameScene`, la partie s'appelle `this.tetris` parce que `this.game` est déjà utilisé par Phaser.
+
 ## 4. Comment une partie se déroule
 
 1. `new Game()` crée la grille, tire la pièce courante et la prochaine.
@@ -99,6 +141,16 @@ La classe `Game` regroupe tout. L'interface n'aura qu'à appeler ses méthodes e
 | Niveau +1 toutes les 10 lignes, chute plus rapide | `scoring.ts` | `scoring.test.ts`, `game.test.ts` |
 | Fin de partie | `state.ts` | `state.test.ts`, `game.test.ts` |
 | Pause, recommencer | `game.ts` | `game.test.ts` |
+
+### Les écrans de la proposition (section 1.2)
+
+| Écran | Où dans le code | État |
+|---|---|---|
+| Menu principal (pseudo, Jouer, Tableau d'honneur, Quitter) | `MenuScene` | Fait |
+| Écran de jeu (grille, prochaine pièce, score, niveau, lignes) | `GameScene` | Fait |
+| Pause (reprendre, recommencer, menu) | `GameScene` (voile de pause) | Fait |
+| Fin de partie (score final, rejouer, menu) | `GameOverScene` | Fait, le rang et l'envoi du score viennent à l'étape 7 |
+| Tableau d'honneur (10 meilleurs scores) | `LeaderboardScene` | Écran prêt, les données viennent à l'étape 7 |
 
 ## 6. Commandes utiles
 
@@ -124,3 +176,4 @@ npm run dev                   # lance le jeu dans le navigateur
 | 4.5 | `feature/lignes` | `lines.ts`, `.gitignore` |
 | (nettoyage) | `refactor/tests-separes` | Tests déplacés dans `client/tests/game/` |
 | 4.6 à 4.8 | `feature/score-fin-partie-game` | `scoring.ts`, fin de partie dans `state.ts`, `game.ts` |
+| 5 | `feature/interface-phaser` | Phaser, les 5 écrans, `src/ui/`, sons, tests de l'interface |
