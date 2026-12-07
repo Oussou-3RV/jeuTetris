@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { PIECE_TYPES } from '../../src/game/pieces';
-import { PIECE_COLORS, toCss } from '../../src/ui/colors';
+import { PIECE_COLORS, shade, toCss } from '../../src/ui/colors';
 
 describe('toCss', () => {
   it('convertit un nombre en couleur CSS', () => {
@@ -35,5 +35,31 @@ describe('PIECE_COLORS', () => {
       expect(vert).toBe(rouge);
       expect(bleu).toBe(rouge);
     }
+  });
+});
+
+describe('shade', () => {
+  it('ne change rien avec 0', () => {
+    expect(shade(0x808080, 0)).toBe(0x808080);
+    expect(shade(0x123456, 0)).toBe(0x123456);
+  });
+
+  it('donne du blanc avec 1 et du noir avec -1', () => {
+    expect(shade(0x808080, 1)).toBe(0xffffff);
+    expect(shade(0x808080, -1)).toBe(0x000000);
+  });
+
+  it('éclaircit ou assombrit à mi-chemin', () => {
+    expect(shade(0x000000, 0.5)).toBe(0x808080);
+    expect(shade(0xffffff, -0.5)).toBe(0x808080);
+  });
+
+  it('traite chaque canal séparément', () => {
+    expect(shade(0xff0000, -0.5)).toBe(0x800000);
+  });
+
+  it('reste dans les limites au-delà de ±1', () => {
+    expect(shade(0x808080, 5)).toBe(0xffffff);
+    expect(shade(0x808080, -5)).toBe(0x000000);
   });
 });

@@ -30,7 +30,7 @@ Deux habitudes reviennent partout dans le code :
 | `src/game/game.ts` | La classe `Game` : le chef d'orchestre que l'interface utilisera |
 | `src/main.ts` | Démarre Phaser et déclare les écrans |
 | `src/scenes/*.ts` | Les écrans : menu, jeu, fin de partie, tableau d'honneur, au revoir |
-| `src/ui/*.ts` | Les petits morceaux de l'interface (touches, pseudo, mise en page, couleurs, sons, boutons) |
+| `src/ui/*.ts` | Les petits morceaux de l'interface (touches, pseudo, mise en page, couleurs, blocs, icônes, sons, boutons) |
 | `tests/game/*.test.ts` | Les tests de la logique, un fichier par module |
 | `tests/ui/*.test.ts` | Les tests des utilitaires de l'interface |
 | `tests/game/helpers.ts` | Un générateur de pièces prévisible pour les tests |
@@ -87,21 +87,26 @@ La classe `Game` regroupe tout. L'interface n'aura qu'à appeler ses méthodes e
 **Principe :** l'interface ne contient aucune règle du jeu. Elle appelle les méthodes de `Game` et dessine ce que `Game` lui donne. Le code de l'interface qui n'a pas besoin de Phaser est mis à part dans `src/ui/` pour pouvoir être testé.
 
 ### Les écrans (`src/scenes/`)
-- **MenuScene** : on tape son pseudo directement dans le canvas (1 à 12 caractères), puis Entrée ou le bouton Jouer. Le pseudo est gardé en mémoire (`registry`) pour les parties suivantes.
-- **GameScene** : crée un `Game`, lit le clavier, appelle `tick()` à chaque `dropIntervalMs` et redessine tout à chaque image. La grille, la pièce fantôme (contour de l'endroit où la pièce tomberait) et l'aperçu de la prochaine pièce sont dessinés avec un objet `Graphics`. La pause est un voile avec trois boutons (Reprendre, Recommencer, Menu), créé quand on met en pause et détruit à la reprise.
+- **MenuScene** : le titre est fait de blocs qui tombent lettre par lettre (à la première visite seulement). On tape son pseudo dans un champ dessiné dans le canvas (1 à 12 caractères, curseur qui clignote), puis Entrée ou le bouton Jouer. Le pseudo est gardé en mémoire (`registry`) pour les parties suivantes.
+- **GameScene** : crée un `Game`, lit le clavier, appelle `tick()` à chaque `dropIntervalMs` et redessine tout à chaque image. La grille, la pièce fantôme (contour de l'endroit où la pièce tomberait) et l'aperçu de la prochaine pièce sont dessinés avec un objet `Graphics`. Le panneau de droite contient le score, le niveau, les lignes et deux boutons cliquables : **pause** (qui devient « lecture » quand le jeu est en pause) et **son**. La pause est un voile posé sur la grille seulement, avec trois boutons (Reprendre, Recommencer, Menu), créé quand on met en pause et détruit à la reprise.
 - **GameOverScene** : affiche le score final, le niveau et les lignes, avec Rejouer (Entrée) et Menu (Échap). Le **rang** viendra à l'étape 7, avec le serveur.
-- **LeaderboardScene** : pour l'instant un message. Elle affichera les 10 meilleurs scores à l'étape 7.
+- **LeaderboardScene** : les 10 places sont déjà dessinées (rang à gauche, score à droite), vides pour l'instant. Les vraies données arrivent à l'étape 7.
 - **GoodbyeScene** : un site web ne peut pas fermer lui-même l'onglet, donc « Quitter » affiche un au revoir avec un bouton de retour au menu.
 
 ### Les utilitaires (`src/ui/`)
 | Fichier | Rôle |
 |---|---|
 | `layout.ts` | Tailles et positions (cases de 30 px, position de la grille, du panneau, de l'aperçu), conversion case → pixels, centrage d'une pièce |
-| `colors.ts` | Palette monochrome. Chaque pièce a sa nuance de gris |
+| `colors.ts` | Palette monochrome. Chaque pièce a sa nuance de gris. `shade()` éclaircit ou assombrit une couleur |
+| `blocks.ts` | `drawBlock()` : un bloc en relief (bords clairs en haut et à gauche, sombres en bas et à droite) |
+| `titleBlocks.ts` | Les lettres du titre « TETRIS » en grilles de 5 × 5 cases |
+| `icons.ts`, `iconButton.ts` | Les icônes pause, lecture, son, et le bouton carré qui les contient |
+| `button.ts` | Le bouton texte : principal (plein) ou secondaire (contour), avec états repos, survol et appui |
+| `motion.ts` | Détecte si le système demande de réduire les animations |
 | `pseudo.ts` | Règles du pseudo : caractères permis, longueur maximale, ajout et suppression d'une lettre |
 | `controls.ts` | Quelle touche fait quelle action, et quelles touches se répètent quand on les garde enfoncées |
 | `sound.ts` | Les sons (rotation, lignes, fin de partie) et le bouton muet |
-| `button.ts`, `keyboard.ts`, `theme.ts`, `sceneKeys.ts`, `gameResult.ts` | Petits outils partagés par les écrans |
+| `keyboard.ts`, `theme.ts`, `sceneKeys.ts`, `gameResult.ts` | Petits outils partagés par les écrans (`theme.ts` contient la police et `textStyle()`) |
 
 ### Les touches
 | Touche | Action |
@@ -114,7 +119,9 @@ La classe `Game` regroupe tout. L'interface n'aura qu'à appeler ses méthodes e
 | M | Couper ou remettre le son |
 
 ### Choix à connaître
-- **Monochrome :** noir, blanc et gris, comme tu l'avais demandé pour la présentation.
+- **Monochrome :** noir, blanc et gris, comme tu l'avais demandé pour la présentation. Le relief des blocs et les états des boutons (survol : couleurs inversées, appui : gris) remplacent la couleur.
+- **Police :** Bricolage Grotesque, installée avec `@fontsource-variable/bricolage-grotesque` (un seul fichier pour tous les poids). Phaser dessine le texte une seule fois, donc `main.ts` attend que la police soit chargée avant de démarrer (2 secondes au maximum, ensuite police de secours).
+- **Pause :** le voile ne couvre que la grille, pour que le bouton lecture du panneau reste cliquable et que la pile soit cachée pendant la pause.
 - **Sons sans fichiers :** les sons sont fabriqués par le navigateur (Web Audio), donc rien à télécharger.
 - **Boucle de chute :** dans `update()`, on additionne le temps écoulé. Chaque fois que ça dépasse `dropIntervalMs`, on appelle `tick()`. Le temps d'une image est plafonné à 250 ms pour ne pas faire tomber la pièce de plusieurs rangs si l'onglet est resté caché.
 - **Une touche enfoncée :** gauche, droite et descendre se répètent. Pivoter, chute instantanée et pause ne se répètent pas.
@@ -148,7 +155,7 @@ La classe `Game` regroupe tout. L'interface n'aura qu'à appeler ses méthodes e
 |---|---|---|
 | Menu principal (pseudo, Jouer, Tableau d'honneur, Quitter) | `MenuScene` | Fait |
 | Écran de jeu (grille, prochaine pièce, score, niveau, lignes) | `GameScene` | Fait |
-| Pause (reprendre, recommencer, menu) | `GameScene` (voile de pause) | Fait |
+| Pause (reprendre, recommencer, menu) | `GameScene` (voile de pause et bouton pause cliquable) | Fait |
 | Fin de partie (score final, rejouer, menu) | `GameOverScene` | Fait, le rang et l'envoi du score viennent à l'étape 7 |
 | Tableau d'honneur (10 meilleurs scores) | `LeaderboardScene` | Écran prêt, les données viennent à l'étape 7 |
 
@@ -177,3 +184,4 @@ npm run dev                   # lance le jeu dans le navigateur
 | (nettoyage) | `refactor/tests-separes` | Tests déplacés dans `client/tests/game/` |
 | 4.6 à 4.8 | `feature/score-fin-partie-game` | `scoring.ts`, fin de partie dans `state.ts`, `game.ts` |
 | 5 | `feature/interface-phaser` | Phaser, les 5 écrans, `src/ui/`, sons, tests de l'interface |
+| 5b | `feature/pause-design` | Boutons pause et son cliquables, nouveau design (police, blocs en relief, titre en blocs, boutons carrés), `blocks.ts`, `titleBlocks.ts`, `icons.ts`, `iconButton.ts`, `motion.ts`, captures dans `docs/captures/` |
