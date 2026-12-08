@@ -42,6 +42,7 @@ export class MenuScene extends Phaser.Scene {
   private caret!: Phaser.GameObjects.Rectangle;
   private hintText!: Phaser.GameObjects.Text;
   private playButton!: Button;
+  private onlineButton!: Button;
   private soundButton!: Button;
 
   constructor() {
@@ -58,12 +59,13 @@ export class MenuScene extends Phaser.Scene {
     this.createPseudoField(centerX);
     this.hintText = this.add.text(centerX, 298, '', textStyle(15, PALETTE.mutedText)).setOrigin(0.5);
 
-    this.playButton = createButton(this, centerX, 380, 'Jouer', () => this.startGame(), {
+    this.playButton = createButton(this, centerX, 372, 'Jouer', () => this.startGame(), {
       variant: 'primary',
     });
-    createButton(this, centerX, 444, "Tableau d'honneur", () => this.scene.start(SCENES.leaderboard));
-    createButton(this, centerX, 508, 'Quitter', () => this.scene.start(SCENES.goodbye));
-    this.soundButton = createButton(this, centerX, 600, '', () => {
+    this.onlineButton = createButton(this, centerX, 436, 'Deux joueurs en ligne', () => this.startOnline());
+    createButton(this, centerX, 500, "Tableau d'honneur", () => this.scene.start(SCENES.leaderboard));
+    createButton(this, centerX, 564, 'Quitter', () => this.scene.start(SCENES.goodbye));
+    this.soundButton = createButton(this, centerX, 636, '', () => {
       sound.toggleMute();
       this.refresh();
     });
@@ -149,13 +151,22 @@ export class MenuScene extends Phaser.Scene {
   }
 
   private startGame(): void {
+    this.goTo(SCENES.game);
+  }
+
+  private startOnline(): void {
+    this.goTo(SCENES.lobby);
+  }
+
+  // Les deux modes de jeu demandent un pseudo valide.
+  private goTo(scene: string): void {
     if (!isValidPseudo(this.pseudo)) {
       this.showError = true;
       this.refresh();
       return;
     }
     this.registry.set('pseudo', normalizePseudo(this.pseudo));
-    this.scene.start(SCENES.game);
+    this.scene.start(scene);
   }
 
   private refresh(): void {
@@ -166,6 +177,7 @@ export class MenuScene extends Phaser.Scene {
     this.caret.setVisible(this.cursorVisible && this.pseudo.length < PSEUDO_MAX_LENGTH);
 
     this.playButton.setDimmed(!valid);
+    this.onlineButton.setDimmed(!valid);
     this.soundButton.setLabel(sound.isMuted ? 'Son coupé' : 'Son activé');
 
     if (this.showError) {

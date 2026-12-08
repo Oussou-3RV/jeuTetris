@@ -1,3 +1,4 @@
+import { GARBAGE_CELL } from '../game/grid';
 import type { PieceType } from '../game/pieces';
 
 // Palette monochrome : noir, blanc et nuances de gris.
@@ -23,6 +24,13 @@ export const PIECE_COLORS: Record<PieceType, number> = {
   J: 0x686868,
   L: 0x4d4d4d,
 };
+
+// Les lignes grises reçues de l'adversaire : plus sombres que n'importe quelle pièce.
+export const GARBAGE_COLOR = 0x383838;
+
+export function cellColor(cell: PieceType | typeof GARBAGE_CELL): number {
+  return cell === GARBAGE_CELL ? GARBAGE_COLOR : PIECE_COLORS[cell];
+}
 
 // Phaser veut des nombres pour les formes et du texte ('#rrggbb') pour les textes.
 export function toCss(color: number): string {

@@ -1,9 +1,7 @@
 import Phaser from 'phaser';
 import { Game } from '../game/game';
-import { COLUMNS, ROWS } from '../game/grid';
-import { hardDrop as dropToBottom } from '../game/movement';
-import { getShape, type Shape } from '../game/pieces';
-import { drawBlock } from '../ui/blocks';
+import { getShape } from '../game/pieces';
+import { drawGhost, drawGridBackground, drawShape, drawStack } from '../ui/boardView';
 import { createButton } from '../ui/button';
 import { PALETTE, PIECE_COLORS } from '../ui/colors';
 import { actionForKey, isRepeatable, type GameAction } from '../ui/controls';
@@ -238,61 +236,19 @@ export class GameScene extends Phaser.Scene {
     const g = this.board;
     g.clear();
 
-    this.drawGrid();
-    this.drawStack();
+    drawGridBackground(g, GRID_X, GRID_Y, CELL_SIZE);
+    drawStack(g, this.tetris.grid, GRID_X, GRID_Y, CELL_SIZE);
     if (this.tetris.status !== 'gameOver') {
-      this.drawGhost();
-      const { x, y } = cellToPixel(this.tetris.current.row, this.tetris.current.col);
-      this.drawShape(this.tetris.current.shape, x, y, CELL_SIZE, PIECE_COLORS[this.tetris.current.type]);
+      const { current } = this.tetris;
+      drawGhost(g, this.tetris.grid, current, GRID_X, GRID_Y, CELL_SIZE);
+      const { x, y } = cellToPixel(current.row, current.col);
+      drawShape(g, current.shape, x, y, CELL_SIZE, PIECE_COLORS[current.type]);
     }
     this.drawPreview();
 
     this.scoreText.setText(String(this.tetris.score));
     this.levelText.setText(String(this.tetris.level));
     this.linesText.setText(String(this.tetris.lines));
-  }
-
-  private drawGrid(): void {
-    const g = this.board;
-    g.fillStyle(PALETTE.panel, 1);
-    g.fillRect(GRID_X, GRID_Y, GRID_WIDTH, GRID_HEIGHT);
-
-    g.lineStyle(1, PALETTE.gridLine, 1);
-    for (let col = 1; col < COLUMNS; col++) {
-      g.lineBetween(GRID_X + col * CELL_SIZE, GRID_Y, GRID_X + col * CELL_SIZE, GRID_Y + GRID_HEIGHT);
-    }
-    for (let row = 1; row < ROWS; row++) {
-      g.lineBetween(GRID_X, GRID_Y + row * CELL_SIZE, GRID_X + GRID_WIDTH, GRID_Y + row * CELL_SIZE);
-    }
-
-    g.lineStyle(2, PALETTE.border, 1);
-    g.strokeRect(GRID_X - 1, GRID_Y - 1, GRID_WIDTH + 2, GRID_HEIGHT + 2);
-  }
-
-  private drawStack(): void {
-    this.tetris.grid.forEach((line, row) => {
-      line.forEach((cell, col) => {
-        if (cell === null) return;
-        const { x, y } = cellToPixel(row, col);
-        this.drawCell(x, y, CELL_SIZE, PIECE_COLORS[cell]);
-      });
-    });
-  }
-
-  // Contour qui montre où la pièce tomberait.
-  private drawGhost(): void {
-    const { grid, current } = this.tetris;
-    const landing = dropToBottom(grid, current);
-    if (landing.row === current.row) return;
-
-    this.board.lineStyle(1, PALETTE.ghost, 1);
-    landing.shape.forEach((line, r) => {
-      line.forEach((cell, c) => {
-        if (cell === 0) return;
-        const { x, y } = cellToPixel(landing.row + r, landing.col + c);
-        this.board.strokeRect(x + 3, y + 3, CELL_SIZE - 6, CELL_SIZE - 6);
-      });
-    });
   }
 
   private drawPreview(): void {
@@ -305,19 +261,6 @@ export class GameScene extends Phaser.Scene {
     const type = this.tetris.next;
     const shape = getShape(type);
     const origin = centeredOrigin(shape, PANEL_X, PREVIEW_Y, PREVIEW_BOX, PREVIEW_CELL);
-    this.drawShape(shape, origin.x, origin.y, PREVIEW_CELL, PIECE_COLORS[type]);
-  }
-
-  private drawShape(shape: Shape, originX: number, originY: number, cell: number, color: number): void {
-    shape.forEach((line, r) => {
-      line.forEach((value, c) => {
-        if (value === 0) return;
-        this.drawCell(originX + c * cell, originY + r * cell, cell, color);
-      });
-    });
-  }
-
-  private drawCell(x: number, y: number, size: number, color: number): void {
-    drawBlock(this.board, x, y, size, color);
+    drawShape(g, shape, origin.x, origin.y, PREVIEW_CELL, PIECE_COLORS[type]);
   }
 }
