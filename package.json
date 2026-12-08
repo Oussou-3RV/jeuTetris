@@ -1,10 +1,15 @@
 {
   "name": "tetris",
   "private": true,
-  "workspaces": ["client"],
+  "workspaces": [
+    "client",
+    "server"
+  ],
   "scripts": {
     "dev": "npm run dev -w client",
-    "build": "npm run build -w client",
-    "test": "npm run test -w client"
+    "dev:server": "npm run dev -w server",
+    "build": "npm run build -w client && npm run build -w server",
+    "test": "npm run test -w client && npm run test -w server",
+    "coverage": "npm run test:coverage -w client && npm run test:coverage -w server"
   }
 }

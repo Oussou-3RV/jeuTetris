@@ -29,6 +29,7 @@ Deux habitudes reviennent partout dans le code :
 | `src/game/scoring.ts` | Points, niveaux et vitesse de chute |
 | `src/game/game.ts` | La classe `Game` : le chef d'orchestre que l'interface utilisera |
 | `src/main.ts` | Démarre Phaser et déclare les écrans |
+| `server/` | Le serveur Express + SQLite (voir la section 3c) |
 | `src/scenes/*.ts` | Les écrans : menu, jeu, fin de partie, tableau d'honneur, au revoir |
 | `src/ui/*.ts` | Les petits morceaux de l'interface (touches, pseudo, mise en page, couleurs, blocs, icônes, sons, boutons) |
 | `tests/game/*.test.ts` | Les tests de la logique, un fichier par module |
@@ -89,8 +90,8 @@ La classe `Game` regroupe tout. L'interface n'aura qu'à appeler ses méthodes e
 ### Les écrans (`src/scenes/`)
 - **MenuScene** : le titre est fait de blocs qui tombent lettre par lettre (à la première visite seulement). On tape son pseudo dans un champ dessiné dans le canvas (1 à 12 caractères, curseur qui clignote), puis Entrée ou le bouton Jouer. Le pseudo est gardé en mémoire (`registry`) pour les parties suivantes.
 - **GameScene** : crée un `Game`, lit le clavier, appelle `tick()` à chaque `dropIntervalMs` et redessine tout à chaque image. La grille, la pièce fantôme (contour de l'endroit où la pièce tomberait) et l'aperçu de la prochaine pièce sont dessinés avec un objet `Graphics`. Le panneau de droite contient le score, le niveau, les lignes et deux boutons cliquables : **pause** (qui devient « lecture » quand le jeu est en pause) et **son**. La pause est un voile posé sur la grille seulement, avec trois boutons (Reprendre, Recommencer, Menu), créé quand on met en pause et détruit à la reprise.
-- **GameOverScene** : affiche le score final, le niveau et les lignes, avec Rejouer (Entrée) et Menu (Échap). Le **rang** viendra à l'étape 7, avec le serveur.
-- **LeaderboardScene** : les 10 places sont déjà dessinées (rang à gauche, score à droite), vides pour l'instant. Les vraies données arrivent à l'étape 7.
+- **GameOverScene** : affiche le score final, le niveau et les lignes, avec Rejouer (Entrée) et Menu (Échap). Elle envoie aussitôt le score au serveur (`envoyerScore`) et affiche le **rang** obtenu. Si le serveur ne répond pas, elle l'écrit clairement et propose « Réessayer » ; le jeu reste jouable. Une partie à 0 point n'est pas envoyée.
+- **LeaderboardScene** : les 10 places sont dessinées dès l'ouverture, puis remplies avec le classement du serveur (`obtenirClassement`). Pendant le chargement, une note s'affiche ; si le serveur est éteint, un message et un bouton « Réessayer » apparaissent.
 - **GoodbyeScene** : un site web ne peut pas fermer lui-même l'onglet, donc « Quitter » affiche un au revoir avec un bouton de retour au menu.
 
 ### Les utilitaires (`src/ui/`)
@@ -102,6 +103,7 @@ La classe `Game` regroupe tout. L'interface n'aura qu'à appeler ses méthodes e
 | `titleBlocks.ts` | Les lettres du titre « TETRIS » en grilles de 5 × 5 cases |
 | `icons.ts`, `iconButton.ts` | Les icônes pause, lecture, son, et le bouton carré qui les contient |
 | `button.ts` | Le bouton texte : principal (plein) ou secondaire (contour), avec états repos, survol et appui |
+| `messages.ts` | Les textes montrés au joueur : « Vous êtes 3e au tableau d'honneur », et les messages d'erreur du serveur |
 | `motion.ts` | Détecte si le système demande de réduire les animations |
 | `pseudo.ts` | Règles du pseudo : caractères permis, longueur maximale, ajout et suppression d'une lettre |
 | `controls.ts` | Quelle touche fait quelle action, et quelles touches se répètent quand on les garde enfoncées |
@@ -127,6 +129,41 @@ La classe `Game` regroupe tout. L'interface n'aura qu'à appeler ses méthodes e
 - **Une touche enfoncée :** gauche, droite et descendre se répètent. Pivoter, chute instantanée et pause ne se répètent pas.
 - **Le nom `tetris` :** dans `GameScene`, la partie s'appelle `this.tetris` parce que `this.game` est déjà utilisé par Phaser.
 
+### Les appels au serveur (`src/api/`)
+| Fichier | Rôle |
+|---|---|
+| `scores.ts` | `envoyerScore(résultat)` renvoie le rang. `obtenirClassement()` renvoie la liste. Les deux acceptent un faux `fetch` pour les tests |
+| `config.ts` | Adresse du serveur (vide en développement, ou `VITE_API_URL`) et délai maximum de 5 secondes |
+
+- **Trois sortes d'erreurs** (`ApiError`, champ `kind`) : `unreachable` (pas de réponse ou trop lent), `rejected` (le serveur refuse, avec sa raison) et `invalid` (réponse incompréhensible).
+- **On ne fait pas confiance à la réponse** : le format est vérifié avant d'être utilisé, comme le serveur le fait pour ce qu'il reçoit.
+- **Proxy Vite** (`client/vite.config.ts`) : en développement, les appels `/api` du client (port 5173) sont renvoyés vers le serveur (port 3001). Le navigateur ne voit qu'une adresse, donc pas de souci de CORS.
+- **Tester les écrans sans navigateur** : un faux `fetch` est donné aux fonctions de `api/`. Les scènes elles-mêmes se vérifient à la main (`docs/checklist-verification.md`).
+
+## 3c. Le serveur (`server/`)
+
+**Principe :** le serveur ne connaît pas les règles du jeu. Il reçoit un score, le vérifie, le range dans une base SQLite et renvoie le classement. Il ne dépend pas de Phaser ni du client.
+
+| Fichier | Rôle |
+|---|---|
+| `src/validation.ts` | Vérifie un score reçu : pseudo (1 à 12 caractères permis), score entier entre 0 et 9 999 999, lignes entre 0 et 9 999, niveau égal à `1 + lignes / 10`. On ne fait pas confiance au client |
+| `src/database.ts` | Ouvre la base SQLite (`node:sqlite`, déjà dans Node, rien à installer), crée la table `scores`, ajoute un score, lit le top 10, calcule un rang |
+| `src/app.ts` | Les routes Express et le CORS. `createApp(db)` reçoit la base en paramètre, ce qui permet de tester avec une base en mémoire |
+| `src/index.ts` | Démarre le serveur (port 3001, base dans `server/data/tetris.db`) |
+| `tests/*.test.ts` | Validation, base de données (en mémoire et dans un fichier temporaire), routes avec Supertest |
+
+### L'API
+| Route | Ce qu'elle fait |
+|---|---|
+| `POST /api/scores` | Reçoit `{ pseudo, score, level, lines }`. Répond `201 { rank, score }`, ou `400 { error }` si une règle n'est pas respectée |
+| `GET /api/scores` | Répond `{ scores: [...] }` : les 10 meilleurs, avec `rank`, `pseudo`, `score`, `level`, `lines`, `playedAt` |
+
+### Choix à connaître
+- **Classement :** du plus grand score au plus petit. À score égal, celui qui est arrivé **en premier** passe devant. Le rang renvoyé après un `POST` suit exactement la même règle que `GET`.
+- **Requêtes préparées :** les valeurs passent par des `?` et jamais collées dans le texte SQL, ce qui évite les injections SQL (testé avec un pseudo piégé).
+- **Réglages par variables d'environnement :** `PORT`, `DB_PATH` (fichier de la base) et `CLIENT_ORIGIN` (adresses autorisées par le CORS, séparées par des virgules).
+- **Node 24 :** `node:sqlite` est marqué expérimental, d'où un petit avertissement dans la console. Le projet utilise Node 24, comme la CI.
+
 ## 4. Comment une partie se déroule
 
 1. `new Game()` crée la grille, tire la pièce courante et la prochaine.
@@ -148,6 +185,8 @@ La classe `Game` regroupe tout. L'interface n'aura qu'à appeler ses méthodes e
 | Niveau +1 toutes les 10 lignes, chute plus rapide | `scoring.ts` | `scoring.test.ts`, `game.test.ts` |
 | Fin de partie | `state.ts` | `state.test.ts`, `game.test.ts` |
 | Pause, recommencer | `game.ts` | `game.test.ts` |
+| Scores gardés sur un serveur, vérifiés avant d'être enregistrés | `server/src/validation.ts`, `database.ts`, `app.ts` | `validation.test.ts`, `database.test.ts`, `app.test.ts` |
+| Tableau d'honneur : 10 meilleurs scores, rang en fin de partie | `client/src/api/scores.ts`, `LeaderboardScene`, `GameOverScene` | `tests/api/scores.test.ts`, `messages.test.ts` |
 
 ### Les écrans de la proposition (section 1.2)
 
@@ -156,8 +195,8 @@ La classe `Game` regroupe tout. L'interface n'aura qu'à appeler ses méthodes e
 | Menu principal (pseudo, Jouer, Tableau d'honneur, Quitter) | `MenuScene` | Fait |
 | Écran de jeu (grille, prochaine pièce, score, niveau, lignes) | `GameScene` | Fait |
 | Pause (reprendre, recommencer, menu) | `GameScene` (voile de pause et bouton pause cliquable) | Fait |
-| Fin de partie (score final, rejouer, menu) | `GameOverScene` | Fait, le rang et l'envoi du score viennent à l'étape 7 |
-| Tableau d'honneur (10 meilleurs scores) | `LeaderboardScene` | Écran prêt, les données viennent à l'étape 7 |
+| Fin de partie (score final, rang, rejouer, menu) | `GameOverScene` | Fait |
+| Tableau d'honneur (10 meilleurs scores) | `LeaderboardScene` | Fait |
 
 ## 6. Commandes utiles
 
@@ -166,8 +205,10 @@ Depuis la racine du projet :
 ```bash
 npm test                      # lance tous les tests une fois
 npm run test:watch -w client  # relance les tests à chaque sauvegarde
+npm run coverage              # tests + pourcentage de code couvert
 npm run build                 # vérifie TypeScript et compile
 npm run dev                   # lance le jeu dans le navigateur
+npm run dev:server            # lance le serveur (dans un deuxième terminal)
 ```
 
 ## 7. Historique des étapes
@@ -185,3 +226,6 @@ npm run dev                   # lance le jeu dans le navigateur
 | 4.6 à 4.8 | `feature/score-fin-partie-game` | `scoring.ts`, fin de partie dans `state.ts`, `game.ts` |
 | 5 | `feature/interface-phaser` | Phaser, les 5 écrans, `src/ui/`, sons, tests de l'interface |
 | 5b | `feature/pause-design` | Boutons pause et son cliquables, nouveau design (police, blocs en relief, titre en blocs, boutons carrés), `blocks.ts`, `titleBlocks.ts`, `icons.ts`, `iconButton.ts`, `motion.ts`, captures dans `docs/captures/` |
+| 6 | `feature/serveur` | Dossier `server/` : `validation.ts`, `database.ts`, `app.ts`, `index.ts`, 68 tests |
+| 7 | `feature/serveur` | `client/src/api/`, rang en fin de partie, tableau d'honneur branché, proxy Vite, tests avec faux `fetch` |
+| 8 | `feature/serveur` | README, liste de vérification, couverture (`npm run coverage`), nettoyage, icône monochrome |

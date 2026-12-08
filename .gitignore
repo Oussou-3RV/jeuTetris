@@ -12,3 +12,8 @@ coverage/
 .idea/
 .vscode/*
 !.vscode/extensions.json
+
+# Base de données du serveur (créée au premier lancement)
+server/data/
+*.db
+*.db-journal
