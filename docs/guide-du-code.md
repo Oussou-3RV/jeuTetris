@@ -164,6 +164,54 @@ La classe `Game` regroupe tout. L'interface n'aura qu'à appeler ses méthodes e
 - **Réglages par variables d'environnement :** `PORT`, `DB_PATH` (fichier de la base) et `CLIENT_ORIGIN` (adresses autorisées par le CORS, séparées par des virgules).
 - **Node 24 :** `node:sqlite` est marqué expérimental, d'où un petit avertissement dans la console. Le projet utilise Node 24, comme la CI.
 
+## 3d. Le mode deux joueurs en ligne
+
+**Principe :** chaque joueur fait tourner **sa propre partie** (`Game`) dans son navigateur. Le serveur ne connaît pas les règles : il met les deux joueurs en relation et transmet les messages de l'un à l'autre. Les deux joueurs reçoivent la même **graine** au départ, donc le même tirage de pièces.
+
+```
+Joueur A (navigateur)  ←— WebSocket —→  Serveur (relais)  ←— WebSocket —→  Joueur B (navigateur)
+   Game + VersusMatch                       RoomManager                       Game + VersusMatch
+```
+
+### Côté serveur
+| Fichier | Rôle |
+|---|---|
+| `server/src/protocol.ts` | Les messages possibles et leur vérification (`parseClientMessage`). Un message mal formé est refusé : on ne fait pas confiance au réseau |
+| `server/src/rooms.ts` | `RoomManager` : crée une partie avec un code de 4 lettres, fait entrer le deuxième joueur, dit à qui transmettre chaque message. Il ne connaît pas les sockets : il reçoit un message et renvoie la liste des messages à envoyer, donc il se teste sans réseau |
+| `server/src/websocket.ts` | Branche `RoomManager` sur les vraies connexions (`ws`), sur le chemin `/ws` du serveur HTTP. Limite la taille des messages |
+
+### Côté client
+| Fichier | Rôle |
+|---|---|
+| `client/src/net/protocol.ts` | Les mêmes messages, et `parseServerMessage` qui vérifie ce que le serveur envoie |
+| `client/src/net/connection.ts` | `OnlineClient` : ouvre la connexion, garde les messages envoyés avant l'ouverture, prévient les abonnés (`subscribe`). Le vrai WebSocket est fourni par `browserSocket` ; les tests donnent un faux |
+| `client/src/net/versus.ts` | `VersusMatch` : relie un `Game` à l'adversaire. Après chaque action, il envoie l'état de la grille, les lignes grises à envoyer, ou la fin de partie. Il reçoit les lignes grises et la grille de l'adversaire |
+| `client/src/scenes/LobbyScene.ts` | Le salon : créer une partie (on reçoit le code) ou entrer un code |
+| `client/src/scenes/OnlineGameScene.ts` | L'écran de jeu à deux : sa grille, la petite grille de l'adversaire, Victoire ou Défaite |
+| `client/src/ui/boardView.ts` | Le dessin d'une grille, partagé entre `GameScene` et `OnlineGameScene` |
+
+### Les règles ajoutées dans `game/`
+- `createSeededGenerator(seed)` (`spawn.ts`) : même graine, même suite de pièces.
+- `garbageForLines(n)` (`scoring.ts`) : 2 lignes éliminées envoient 1 ligne grise, 3 en envoient 2, 4 en envoient 4.
+- `addGarbageRows(grid, count, hole)` (`grid.ts`) et `Game.receiveGarbage(count, hole)` : la pile monte, la pièce en cours est remontée si besoin, la partie est perdue si la grille déborde.
+- `encodeSnapshot` / `decodeSnapshot` (`snapshot.ts`) : la grille envoyée à l'adversaire (20 textes de 10 caractères).
+
+### Les messages
+| Message | Sens | Quand |
+|---|---|---|
+| `create` / `created` | joueur → serveur / retour | création d'une partie, le serveur renvoie le code |
+| `join` | joueur → serveur | on entre le code |
+| `start` | serveur → les deux | la graine, le numéro de joueur, le pseudo de l'adversaire |
+| `state` / `opponentState` | joueur → serveur → adversaire | grille, score et lignes après chaque action |
+| `attack` / `garbage` | joueur → serveur → adversaire | lignes grises à envoyer, avec la colonne du trou |
+| `gameOver` / `result` | joueur → serveur / serveur → les deux | fin de partie : le serveur dit qui a gagné |
+
+### Choix à connaître
+- **Pourquoi une partie par joueur ?** Chaque navigateur applique les règles lui-même, donc le jeu reste fluide même si le réseau est lent. Le serveur ne fait que transmettre.
+- **Départ d'un joueur :** si la connexion se coupe, le serveur donne la victoire à l'autre.
+- **Triche :** le serveur vérifie la forme des messages, mais pas les règles du jeu : un joueur qui modifie son navigateur pourrait tricher. C'est acceptable pour un projet de cours.
+- **Sans `Phaser` :** `VersusMatch` et `OnlineClient` ne dessinent rien, d'où leurs tests sans navigateur (`client/tests/net/`).
+
 ## 4. Comment une partie se déroule
 
 1. `new Game()` crée la grille, tire la pièce courante et la prochaine.
@@ -186,6 +234,7 @@ La classe `Game` regroupe tout. L'interface n'aura qu'à appeler ses méthodes e
 | Fin de partie | `state.ts` | `state.test.ts`, `game.test.ts` |
 | Pause, recommencer | `game.ts` | `game.test.ts` |
 | Scores gardés sur un serveur, vérifiés avant d'être enregistrés | `server/src/validation.ts`, `database.ts`, `app.ts` | `validation.test.ts`, `database.test.ts`, `app.test.ts` |
+| Deux joueurs, mêmes pièces, lignes grises, victoire | `spawn.ts`, `scoring.ts`, `grid.ts`, `net/versus.ts`, `server/src/rooms.ts` | `seed.test.ts`, `garbage.test.ts`, `versus.test.ts`, `rooms.test.ts`, `websocket.test.ts` |
 | Tableau d'honneur : 10 meilleurs scores, rang en fin de partie | `client/src/api/scores.ts`, `LeaderboardScene`, `GameOverScene` | `tests/api/scores.test.ts`, `messages.test.ts` |
 
 ### Les écrans de la proposition (section 1.2)
@@ -197,6 +246,7 @@ La classe `Game` regroupe tout. L'interface n'aura qu'à appeler ses méthodes e
 | Pause (reprendre, recommencer, menu) | `GameScene` (voile de pause et bouton pause cliquable) | Fait |
 | Fin de partie (score final, rang, rejouer, menu) | `GameOverScene` | Fait |
 | Tableau d'honneur (10 meilleurs scores) | `LeaderboardScene` | Fait |
+| Deux joueurs en ligne (salon, partie, résultat) | `LobbyScene`, `OnlineGameScene` | Fait |
 
 ## 6. Commandes utiles
 
