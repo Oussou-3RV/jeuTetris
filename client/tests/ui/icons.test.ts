@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { pauseBars, playTriangle } from '../../src/ui/icons';
+import { paintPause, paintPlay, paintSoundOff, paintSoundOn, pauseBars, playTriangle } from '../../src/ui/icons';
+import { fakeGraphics } from './fakes';
 
 describe('pauseBars', () => {
   const [left, right] = pauseBars(20);
@@ -39,5 +40,39 @@ describe('playTriangle', () => {
     expect(top.y).toBe(-bottom.y);
     expect(tip.y).toBe(0);
     expect(tip.x).toBeGreaterThan(top.x);
+  });
+});
+
+describe('les icônes dessinées', () => {
+  it('« pause » dessine deux rectangles dans la couleur donnée', () => {
+    const { graphics, calls } = fakeGraphics();
+    paintPause(graphics, 20, 0xf2f2f2);
+
+    expect(calls[0]).toEqual({ method: 'fillStyle', args: [0xf2f2f2, 1] });
+    expect(calls.filter((call) => call.method === 'fillRect')).toHaveLength(2);
+  });
+
+  it('« lecture » dessine un triangle', () => {
+    const { graphics, calls } = fakeGraphics();
+    paintPlay(graphics, 20, 0xf2f2f2);
+
+    expect(calls.filter((call) => call.method === 'fillTriangle')).toHaveLength(1);
+  });
+
+  it('« son activé » dessine le haut-parleur et deux ondes', () => {
+    const { graphics, calls } = fakeGraphics();
+    paintSoundOn(graphics, 20, 0xf2f2f2);
+
+    expect(calls.filter((call) => call.method === 'fillPoints')).toHaveLength(1);
+    expect(calls.filter((call) => call.method === 'arc')).toHaveLength(2);
+  });
+
+  it('« son coupé » dessine le haut-parleur et une croix, sans ondes', () => {
+    const { graphics, calls } = fakeGraphics();
+    paintSoundOff(graphics, 20, 0xf2f2f2);
+
+    expect(calls.filter((call) => call.method === 'fillPoints')).toHaveLength(1);
+    expect(calls.filter((call) => call.method === 'lineBetween')).toHaveLength(2);
+    expect(calls.filter((call) => call.method === 'arc')).toHaveLength(0);
   });
 });

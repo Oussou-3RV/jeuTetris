@@ -182,14 +182,14 @@ Dossier : `client/src/game/` — **aucun import de Phaser ici**.
 
 **Pourquoi** : le tableau d'honneur doit être partagé entre tous les joueurs, donc les scores sont stockés côté serveur dans un fichier SQLite.
 
-- [ ] Créer le projet `server` (TypeScript + Express)
-- [ ] Créer la base SQLite et la table `scores` (id, pseudo, score, niveau, lignes, date)
-- [ ] Route `POST /api/scores` : enregistrer un score
-- [ ] Route `GET /api/scores` : renvoyer les 10 meilleurs
-- [ ] **Validation** des entrées (pseudo non vide et de longueur limitée, score entier positif et raisonnable) – on ne fait pas confiance au client
-- [ ] Gérer le CORS (client Vite et serveur sur deux ports en développement)
-- [ ] Tests unitaires de la couche base de données (avec une base SQLite **en mémoire**)
-- [ ] Tests des routes avec **Supertest** (cas normal, entrées invalides, classement trié, limite de 10)
+- [x] Créer le projet `server` (TypeScript + Express)
+- [x] Créer la base SQLite et la table `scores` (id, pseudo, score, niveau, lignes, date)
+- [x] Route `POST /api/scores` : enregistrer un score
+- [x] Route `GET /api/scores` : renvoyer les 10 meilleurs
+- [x] **Validation** des entrées (pseudo non vide et de longueur limitée, score entier positif et raisonnable) – on ne fait pas confiance au client
+- [x] Gérer le CORS (client Vite et serveur sur deux ports en développement)
+- [x] Tests unitaires de la couche base de données (avec une base SQLite **en mémoire**)
+- [x] Tests des routes avec **Supertest** (cas normal, entrées invalides, classement trié, limite de 10)
 
 **Terminé quand** : le serveur démarre et tous ses tests passent.
 
@@ -197,12 +197,12 @@ Dossier : `client/src/game/` — **aucun import de Phaser ici**.
 
 ## Étape 7 – Brancher le client au serveur
 
-- [ ] Module `api/` dans le client : `envoyerScore()` et `obtenirClassement()`
-- [ ] Scène Fin de partie : envoyer le score et afficher le rang obtenu
-- [ ] Scène Tableau d'honneur : afficher les 10 meilleurs scores
-- [ ] Gérer le cas où le serveur est inaccessible (message clair, le jeu reste jouable)
-- [ ] Tests avec un faux `fetch` (mock) pour le module `api/`
-- [ ] Configurer le proxy Vite pour éviter les soucis de CORS en développement
+- [x] Module `api/` dans le client : `envoyerScore()` et `obtenirClassement()`
+- [x] Scène Fin de partie : envoyer le score et afficher le rang obtenu
+- [x] Scène Tableau d'honneur : afficher les 10 meilleurs scores
+- [x] Gérer le cas où le serveur est inaccessible (message clair, le jeu reste jouable)
+- [x] Tests avec un faux `fetch` (mock) pour le module `api/`
+- [x] Configurer le proxy Vite pour éviter les soucis de CORS en développement
 
 **Terminé quand** : un score joué apparaît dans le tableau d'honneur, même après un redémarrage du serveur.
 
@@ -210,13 +210,14 @@ Dossier : `client/src/game/` — **aucun import de Phaser ici**.
 
 ## Étape 8 – Finitions et livraison
 
-- [ ] Parcours manuel complet de tous les écrans (liste de vérification)
-- [ ] Vérifier la couverture des tests (`vitest --coverage`) et combler les trous importants
-- [ ] Corriger les bogues trouvés (une Issue par bogue)
-- [ ] Mettre à jour le `README.md` (installation, lancement, tests, captures d'écran)
-- [ ] Nettoyer le code et les branches
+- [ ] Parcours manuel complet de tous les écrans (liste de vérification) : la liste est prête dans `docs/checklist-verification.md`, **à cocher par vous deux dans un vrai navigateur**
+- [x] Vérifier la couverture des tests (`vitest --coverage`) et combler les trous importants
+- [x] Corriger les bogues trouvés (une Issue par bogue)
+- [x] Mettre à jour le `README.md` (installation, lancement, tests, captures d'écran)
+- [x] Nettoyer le code (doublon de test supprimé, logo Vite remplacé par une icône monochrome, fichier inutilisé retiré)
+- [ ] Nettoyer les branches fusionnées sur GitHub (à faire de votre côté)
 - [ ] Créer une **release / tag** GitHub de la version à remettre
-- [ ] (Optionnel) Déploiement en ligne
+- [ ] (Optionnel) Déploiement en ligne : non fait, la marche à suivre est dans le `README.md`
 
 **Terminé quand** : un nouveau clone du dépôt se lance en suivant seulement le README, et la CI est verte.
 
@@ -239,9 +240,9 @@ Dossier : `client/src/game/` — **aucun import de Phaser ici**.
 | 3 – CI | | Terminé |
 | 4 – Logique | | Terminé |
 | 5 – Phaser | | Terminé |
-| 6 – Serveur | | À faire |
-| 7 – Intégration | | À faire |
-| 8 – Finitions | | À faire |
+| 6 – Serveur | | Terminé |
+| 7 – Intégration | | Terminé |
+| 8 – Finitions | | Presque terminé (reste : parcours manuel, release) |
 
 ## Journal d'avancement
 
@@ -250,3 +251,5 @@ Dossier : `client/src/game/` — **aucun import de Phaser ici**.
 - 2026-12-01 : étapes 4.6 à 4.8 faites (score et niveaux, fin de partie, classe `Game`), branche `feature/score-fin-partie-game`. 146 tests passent. Ajout du guide `docs/guide-du-code.md`. **La logique du jeu est terminée** ; prochaine étape : l'interface Phaser (étape 5).
 - 2026-12-01 : étape 5 faite (interface Phaser), branche `feature/interface-phaser`. Menu avec pseudo, écran de jeu (grille, pièce fantôme, prochaine pièce, score, niveau, lignes), pause, fin de partie, tableau d'honneur (vide pour l'instant), écran d'au revoir, sons et bouton muet. 210 tests passent. **À faire de ton côté : `npm install` (Phaser est nouveau), puis `npm run dev` pour essayer le jeu.** Prochaine étape : le serveur (étape 6).
 - 2026-12-01 : étape 5b faite (branche `feature/pause-design`). Boutons pause et son cliquables, nouveau design monochrome (police Bricolage Grotesque, blocs en relief, titre en blocs, boutons carrés). 228 tests passent. **À faire de ton côté : `npm install` (nouvelle police), puis `npm run dev`.**
+- 2026-12-07 : étape 6 faite (serveur Express + SQLite), branche `feature/serveur`. Nouveau dossier `server/` : base SQLite (`node:sqlite`, fichier `server/data/tetris.db`), routes `POST /api/scores` et `GET /api/scores` (top 10), validation stricte, CORS. 68 tests serveur passent (validation, base en mémoire, routes avec Supertest). **À faire de ton côté : `npm install` (nouvelles dépendances du serveur), puis `npm run dev:server` pour le lancer.**
+- 2026-12-07 : étapes 7 et 8 faites. Le client envoie le score et affiche le rang, le tableau d'honneur lit le classement du serveur, messages clairs et bouton « Réessayer » si le serveur est éteint (module `client/src/api/`, proxy Vite). Couverture mesurée (`npm run coverage`) : logique du jeu et API à 100 %, client 78 %, serveur 96 %. README, liste de vérification manuelle. 347 tests passent (278 client + 69 serveur), `npm ci`, build et tests vérifiés sur une copie propre. **Reste à faire de votre côté : cocher la liste de vérification dans un vrai navigateur, créer la release.**
