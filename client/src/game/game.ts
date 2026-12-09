@@ -1,4 +1,4 @@
-import type { Grid } from './grid';
+import { addGarbageRows, collides, type Grid } from './grid';
 import {
   canMoveDown,
   hardDrop as dropToBottom,
@@ -88,6 +88,25 @@ export class Game {
     if (!this.isPlaying()) return;
     this.changeCurrentPiece(dropToBottom);
     this.lock();
+  }
+
+  // Reçoit des lignes grises de l'adversaire. La pièce qui tombe est remontée si elle se retrouve
+  // dans la pile ; si elle ne peut plus apparaître ou si la pile sort par le haut, la partie est perdue.
+  receiveGarbage(count: number, holeColumn: number): void {
+    if (!this.isPlaying()) return;
+
+    const { grid, overflow } = addGarbageRows(this.playState.grid, count, holeColumn);
+    let current = this.playState.current;
+    while (collides(grid, current.shape, current.row, current.col) && current.row > 0) {
+      current = { ...current, row: current.row - 1 };
+    }
+
+    const isStuck = collides(grid, current.shape, current.row, current.col);
+    this.playState = { ...this.playState, grid, current };
+    if (overflow || isStuck) {
+      this.playState = { ...this.playState, isGameOver: true };
+      this.currentStatus = 'gameOver';
+    }
   }
 
   pause(): void {

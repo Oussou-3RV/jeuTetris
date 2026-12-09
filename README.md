@@ -40,6 +40,16 @@ Ouvrir ensuite http://localhost:5173. Sans le serveur, le jeu fonctionne quand m
 
 La base de données est un simple fichier : `server/data/tetris.db`. Pour repartir de zéro, il suffit d'arrêter le serveur et de supprimer ce fichier.
 
+## Jouer à deux (en ligne)
+
+Deux joueurs, chacun sur son ordinateur, jouent en même temps : les deux reçoivent les mêmes pièces. Chaque fois que l'un élimine plusieurs lignes, l'autre reçoit des lignes grises avec un trou. Le premier dont la grille est pleine perd. Si l'un quitte, l'autre gagne.
+
+1. Lancer le serveur et le jeu (voir plus haut) sur un ordinateur.
+2. Le joueur 1 clique sur **Deux joueurs en ligne**, puis **Créer une partie** : un code de 4 lettres s'affiche.
+3. Le joueur 2 ouvre la même adresse, clique sur **Deux joueurs en ligne**, **Rejoindre une partie**, tape le code et appuie sur Entrée.
+
+Pour deux ordinateurs sur le même réseau Wi-Fi : le joueur 2 ouvre `http://<adresse IP de l'ordinateur qui fait tourner le jeu>:5173` (Vite écoute sur le réseau local). Pour essayer seul, ouvrir deux onglets.
+
 ## Les touches
 
 | Touche | Action |
@@ -54,7 +64,7 @@ La base de données est un simple fichier : `server/data/tetris.db`. Pour repart
 ## Les tests
 
 ```bash
-npm test             # tous les tests (client + serveur)
+npm test             # tous les tests (client + serveur), 508 au dernier essai
 npm run coverage     # les mêmes, avec le pourcentage de code couvert
 npm run build        # vérifie TypeScript et compile
 ```
@@ -67,11 +77,12 @@ La logique du jeu et le serveur sont testés sans navigateur. Le dessin avec Pha
 client/    le jeu (TypeScript, Phaser 3, Vite)
   src/game/    les règles du jeu, sans Phaser
   src/ui/      les petits outils de l'interface (couleurs, boutons, sons...)
-  src/scenes/  les écrans : menu, jeu, fin de partie, tableau d'honneur
-  src/api/     les appels au serveur
+  src/scenes/  les écrans : menu, jeu, salon, jeu à deux, fin de partie, tableau d'honneur
+  src/api/     les appels au serveur (scores)
+  src/net/     la connexion WebSocket et la partie à deux
   tests/       les tests du client
 server/    le serveur (Express, SQLite)
-  src/         validation, base de données, routes
+  src/         validation, base de données, routes, parties à deux (WebSocket)
   tests/       les tests du serveur
 docs/      le guide du code et la liste de vérification
 ```

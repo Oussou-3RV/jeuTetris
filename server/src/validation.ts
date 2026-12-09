@@ -40,8 +40,7 @@ function readInteger(
   return { ok: true, value };
 }
 
-function readPseudo(body: Record<string, unknown>): Validation<string> {
-  const raw = body.pseudo;
+export function validatePseudo(raw: unknown): Validation<string> {
   if (typeof raw !== 'string') {
     return { ok: false, error: 'Le champ « pseudo » doit être du texte.' };
   }
@@ -63,7 +62,7 @@ export function validateScoreInput(body: unknown): Validation<ScoreInput> {
     return { ok: false, error: 'Le corps de la requête doit être un objet JSON.' };
   }
 
-  const pseudo = readPseudo(body);
+  const pseudo = validatePseudo(body.pseudo);
   if (!pseudo.ok) return pseudo;
   const score = readInteger(body, 'score', 0, MAX_SCORE);
   if (!score.ok) return score;

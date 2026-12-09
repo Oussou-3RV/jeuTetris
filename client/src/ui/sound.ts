@@ -51,6 +51,24 @@ export class SoundEffects {
     );
   }
 
+  // Des lignes grises arrivent de l'adversaire : un son grave et court.
+  garbageReceived(): void {
+    this.play([{ frequency: 110, start: 0, duration: 0.18, wave: 'sawtooth', volume: 0.12 }]);
+  }
+
+  victory(): void {
+    const notes = [523, 659, 784, 1047];
+    this.play(
+      notes.map((frequency, index) => ({
+        frequency,
+        start: index * 0.12,
+        duration: 0.2,
+        wave: 'triangle' as const,
+        volume: 0.12,
+      })),
+    );
+  }
+
   private play(tones: Tone[]): void {
     if (this.muted) return;
     const context = this.getContext();

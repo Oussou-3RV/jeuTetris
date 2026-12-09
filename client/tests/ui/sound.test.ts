@@ -20,6 +20,8 @@ describe('SoundEffects', () => {
       sons.rotate();
       sons.linesCleared(4);
       sons.gameOver();
+      sons.garbageReceived();
+      sons.victory();
     }).not.toThrow();
   });
 

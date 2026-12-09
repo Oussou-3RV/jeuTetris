@@ -46,6 +46,19 @@ Ce qui est déjà vérifié par des tests : les règles du jeu, le score, le ser
 - [ ] Le tableau d'honneur affiche « Serveur inaccessible... » et un bouton « Réessayer »
 - [ ] On peut toujours jouer une partie complète
 
+## Deux joueurs en ligne (deux onglets, puis deux ordinateurs)
+- [ ] Le bouton « Deux joueurs en ligne » demande un pseudo valide, comme « Jouer »
+- [ ] « Créer une partie » affiche un code de 4 lettres
+- [ ] « Rejoindre une partie » : les lettres tapées apparaissent dans les cases, Entrée rejoint
+- [ ] Un code faux affiche « Partie introuvable » et un bouton « Retour »
+- [ ] Les deux joueurs voient les mêmes pièces dans le même ordre
+- [ ] La petite grille de l'adversaire suit ce qu'il fait
+- [ ] Éliminer 2 lignes ou plus envoie des lignes grises à l'adversaire (avec un trou)
+- [ ] Quand une grille est pleine : « Victoire » d'un côté, « Défaite » de l'autre
+- [ ] Fermer l'onglet d'un joueur donne la victoire à l'autre
+- [ ] Serveur éteint : « Serveur inaccessible » au moment de créer ou rejoindre
+- [ ] Sur deux ordinateurs du même Wi-Fi : le deuxième ouvre `http://<IP du premier>:5173`
+
 ## Fenêtre
 - [ ] Le jeu reste entier et centré quand on redimensionne la fenêtre
 - [ ] Le texte est net (la police Bricolage Grotesque est bien chargée)
