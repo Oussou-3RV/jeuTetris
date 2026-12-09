@@ -223,6 +223,23 @@ Dossier : `client/src/game/` — **aucun import de Phaser ici**.
 
 ---
 
+## Étape 9 – Mode deux joueurs en ligne (note du prof, phase 2)
+
+La note de la phase 2 demande de présenter l'aspect multijoueur. Deux joueurs, chacun sur son ordinateur, jouent en même temps.
+
+- [x] Graine partagée : les deux joueurs reçoivent les mêmes pièces dans le même ordre (`createSeededGenerator`)
+- [x] Lignes grises : 2 lignes éliminées = 1 ligne envoyée, 3 = 2, 4 = 4 (`garbageForLines`, `addGarbageRows`, `Game.receiveGarbage`)
+- [x] Serveur : WebSocket (`ws`) sur le même serveur Express, parties créées avec un code de 4 lettres (`server/src/rooms.ts`, `websocket.ts`, `protocol.ts`)
+- [x] Client : `OnlineClient` (connexion), `VersusMatch` (relie la partie locale à l'adversaire), écrans `LobbyScene` et `OnlineGameScene`
+- [x] Bouton « Deux joueurs en ligne » dans le menu
+- [x] Si un joueur quitte ou perd la connexion, l'autre gagne
+- [x] Tests : protocole, parties, vrai WebSocket côté serveur ; connexion, protocole et match côté client
+- [ ] Essai à deux vrais ordinateurs (même Wi-Fi) avant la présentation
+
+**Terminé quand** : deux navigateurs jouent l'un contre l'autre, s'envoient des lignes grises, et la victoire s'affiche.
+
+---
+
 ## Questions ouvertes (à régler ensemble)
 
 - Dates de remise des prochaines phases du cours : à confirmer pour ajuster le rythme
@@ -243,6 +260,7 @@ Dossier : `client/src/game/` — **aucun import de Phaser ici**.
 | 6 – Serveur | | Terminé |
 | 7 – Intégration | | Terminé |
 | 8 – Finitions | | Presque terminé (reste : parcours manuel, release) |
+| 9 – Deux joueurs en ligne | | Terminé (reste : essai sur deux ordinateurs) |
 
 ## Journal d'avancement
 
@@ -253,3 +271,4 @@ Dossier : `client/src/game/` — **aucun import de Phaser ici**.
 - 2026-12-01 : étape 5b faite (branche `feature/pause-design`). Boutons pause et son cliquables, nouveau design monochrome (police Bricolage Grotesque, blocs en relief, titre en blocs, boutons carrés). 228 tests passent. **À faire de ton côté : `npm install` (nouvelle police), puis `npm run dev`.**
 - 2026-12-07 : étape 6 faite (serveur Express + SQLite), branche `feature/serveur`. Nouveau dossier `server/` : base SQLite (`node:sqlite`, fichier `server/data/tetris.db`), routes `POST /api/scores` et `GET /api/scores` (top 10), validation stricte, CORS. 68 tests serveur passent (validation, base en mémoire, routes avec Supertest). **À faire de ton côté : `npm install` (nouvelles dépendances du serveur), puis `npm run dev:server` pour le lancer.**
 - 2026-12-07 : étapes 7 et 8 faites. Le client envoie le score et affiche le rang, le tableau d'honneur lit le classement du serveur, messages clairs et bouton « Réessayer » si le serveur est éteint (module `client/src/api/`, proxy Vite). Couverture mesurée (`npm run coverage`) : logique du jeu et API à 100 %, client 78 %, serveur 96 %. README, liste de vérification manuelle. 347 tests passent (278 client + 69 serveur), `npm ci`, build et tests vérifiés sur une copie propre. **Reste à faire de votre côté : cocher la liste de vérification dans un vrai navigateur, créer la release.**
+- 2026-12-07 : étape 9 faite (branche `feature/deux-joueurs`). Mode deux joueurs en ligne : WebSocket, code de partie à 4 lettres, mêmes pièces pour les deux, lignes grises envoyées à l'adversaire, victoire si l'autre perd ou quitte. 508 tests passent (380 client + 128 serveur) ; test de bout en bout avec un vrai serveur et deux clients. **À faire de ton côté : `npm install` (nouvelle dépendance `ws`), puis essayer à deux (voir README, « Jouer à deux »).**

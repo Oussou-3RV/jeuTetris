@@ -23,3 +23,14 @@ export function levelForLines(totalLines: number): number {
 export function dropIntervalMs(level: number): number {
   return Math.max(MIN_INTERVAL_MS, BASE_INTERVAL_MS - (level - 1) * INTERVAL_STEP_MS);
 }
+
+// Lignes grises envoyées à l'adversaire pour 0, 1, 2, 3 et 4 lignes éliminées d'un coup.
+const GARBAGE_BY_LINES_CLEARED: readonly number[] = [0, 0, 1, 2, 4];
+
+export function garbageForLines(linesCleared: number): number {
+  const garbage = GARBAGE_BY_LINES_CLEARED[linesCleared];
+  if (garbage === undefined) {
+    throw new RangeError(`Nombre de lignes invalide : ${linesCleared}`);
+  }
+  return garbage;
+}

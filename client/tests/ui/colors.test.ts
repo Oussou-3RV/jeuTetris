@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { PIECE_TYPES } from '../../src/game/pieces';
-import { PIECE_COLORS, shade, toCss } from '../../src/ui/colors';
+import { GARBAGE_COLOR, PIECE_COLORS, cellColor, shade, toCss } from '../../src/ui/colors';
 
 describe('toCss', () => {
   it('convertit un nombre en couleur CSS', () => {
@@ -61,5 +61,21 @@ describe('shade', () => {
   it('reste dans les limites au-delà de ±1', () => {
     expect(shade(0x808080, 5)).toBe(0xffffff);
     expect(shade(0x808080, -5)).toBe(0x000000);
+  });
+});
+
+describe('cellColor', () => {
+  it('donne la couleur de la pièce pour une case de pièce', () => {
+    expect(cellColor('T')).toBe(PIECE_COLORS.T);
+  });
+
+  it('donne une couleur propre aux lignes grises', () => {
+    expect(cellColor('G')).toBe(GARBAGE_COLOR);
+  });
+
+  it('rend les lignes grises plus sombres que toutes les pièces', () => {
+    for (const type of PIECE_TYPES) {
+      expect(GARBAGE_COLOR).toBeLessThan(PIECE_COLORS[type]);
+    }
   });
 });
